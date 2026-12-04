@@ -1,71 +1,47 @@
-# Contributing to Sentry
+# Contributing to AskMe
 
-Thank you for your interest in contributing to Sentry. Sentry is designed to protect older adults and families from unexpected fraud with fast, calm, deterministic triage.
+Thank you for contributing to AskMe. AskMe helps older adults and families triage suspicious texts and screenshots with calm, deterministic guidance.
 
 ## Ways to Contribute
 
-### 1. Suggesting or Adding New Scam Patterns
+### 1. Adding New Scam Test Cases
 
-Scammers constantly change phrasing, domains, and coercive tactics. If you encounter a new fraud technique:
+Scam wording changes frequently. To add coverage for a new fraud pattern:
 
-1. Open an issue describing the scam format, common keywords, and typical urgency hooks.
-2. Add a sample JSON case to `testdata/cases/` containing:
-   - `id`: Unique identifier (e.g., `utility-threat-clean`)
-   - `input_text`: The realistic text body
-   - `context`: Source context (e.g., `SMS notification`)
+1. Add a JSON test file to `testdata/cases/` containing:
+   - `id`: Unique case identifier (for example `utility-threat-clean`)
+   - `input_text`: Realistic message text
+   - `context`: Channel context (for example `SMS notification`)
    - `source`: `text` or `screenshot`
    - `expected_level`: `high`, `medium`, or `low`
    - `expected_category`: `bank`, `delivery`, `utility`, `prize`, `tech support`, `relative in need`, `romance`, `tax`, or `other`
-   - `required_signals`: Array of signal rule IDs that must trigger
-3. Run `make cases` to verify the evaluation suite passes.
+   - `required_signals`: Array of rule IDs that should match
+2. Run `make cases` to verify the Go evaluation suite passes.
 
-### 2. Refining Detection Rules
+### 2. Updating Detection Rules
 
-Detection logic lives in `internal/risk/`:
-- `signals.go`: Heuristic pattern matching and keyword extraction.
-- `scams.go`: Specialized threat recognizers (digital arrest, parcel hold fees, UPI/QR collection, etc.).
-- `links.go`: Shortener and lookalike domain detection.
-- `score.go`: Signal weights and threshold calculation.
-- `category.go`: Category assignment and senior-friendly action wording.
+Keep both rule engines in sync when adding or tuning rules:
+- Go backend rules: `internal/risk/` (`scams.go`, `links.go`, `otp.go`, `family.go`, `authority.go`, `payment.go`, `pii.go`, `urgency.go`, `score.go`, `category.go`)
+- Browser standalone engine: `frontend/lib/analyzer.ts`
 
-When adjusting rules, keep these guidelines in mind:
-- **Zero Hallucination**: All classification must be deterministic and reproducible.
-- **Calm, Actionable Guidance**: Action copy must never panic the user, blame the victim, or use technical jargon.
-- **Wording Quality**: Output must conform to the wording rules verified in `internal/risk/lint.go`.
+Guidelines:
+- Keep all detection deterministic and reproducible.
+- Keep user-facing advice calm, concise, and free of technical jargon or victim-blaming language (`internal/risk/lint.go`).
 
-### 3. Improving the Frontend Experience
+### 3. Improving Frontend Accessibility
 
-Frontend code lives in `frontend/`:
-- **Next.js with TypeScript**: Responsive layouts supporting phones (360px width) through desktop screens.
-- **Accessibility**: High-contrast typography meeting WCAG AAA requirements. Large touch targets (minimum 44px to 60px).
-- **Client-Side Privacy**: OCR execution should continue to run inside the browser worker whenever possible.
+Frontend source lives in `frontend/`:
+- Built with Next.js static export and TypeScript.
+- Typography and palette tokens in `frontend/styles/tokens.css` must continue passing the WCAG AAA contrast suite (`frontend/tests/contrast.test.ts`).
+- Keep interactive controls clear on 360px mobile screens through desktop.
 
-### 4. Reporting False Alarms or Missed Scams
+## Submitting Changes
 
-If a legitimate message is flagged as high risk, or a dangerous scam is categorized as low risk:
-- Open an issue with the anonymized message content.
-- Note any specific links, sender names, or currency formats.
-
-## Development Workflow
-
-1. Fork and clone the repository.
-2. Create a feature branch:
+1. Fork the repository and create a feature branch.
+2. Run checks before opening a pull request:
    ```bash
-   git checkout -b feature/your-feature-name
-   ```
-3. Run the test suite:
-   ```bash
+   make check
    make test
    make cases
    ```
-4. Verify code format and cleanliness:
-   ```bash
-   go vet ./...
-   cd frontend && npm run check
-   ```
-5. Commit your changes with clear, concise messages.
-6. Push to your fork and submit a Pull Request.
-
-## Code of Conduct
-
-Sentry is built to serve vulnerable populations. Be respectful, constructive, and empathetic in all interactions across issues and pull requests.
+3. Push your branch and open a Pull Request describing what changed and why.

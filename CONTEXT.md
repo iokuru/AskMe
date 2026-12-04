@@ -1,51 +1,29 @@
-# sentry context
+# AskMe Architecture Notes
 
-sentry helps older adults check suspicious screenshots or messages for fraud.
+AskMe helps older adults check suspicious screenshots or messages for fraud and optionally share alerts with a trusted caregiver.
 
-## repository structure
-- cmd/: entrypoints for lambdas, builder, devserver, smoke, and operations
-  - cmd/build: pure go arm64 bootstrap compiler and zip packager
-  - cmd/devserver: local net/http server with in-memory zero aws fakes
-  - cmd/preflight: validates inputs, aws credentials, and free-tier compliance
-  - cmd/golive: automated end-to-end deployment, ssm config, and cdn invalidation
-  - cmd/status: checks cloudfront, api health, dlq depth, and quota usage
-  - cmd/teardown: cleans s3 buckets, ssm params, and destroys terraform stack
-  - cmd/smoke: verification loop for local and live environments
-  - cmd/costguard: enforces zero dollar aws free tier resource constraints
-  - cmd/seed: generates realistic png screenshots and verifies category scoring
-  - cmd/{presign,intake,analysis,caregiver_list,caregiver_status,digest,telegram_hook}
-  - cmd/{caregiver_invite,senior_pair}
-- internal/: core domain logic and platform adapters
-  - internal/risk: deterministic weighted scam scoring and category classification
-  - internal/hotline: official national fraud hotline numbers (us, uk, in, au)
-  - internal/store: dynamodb persistence for incidents, pairings, and tokens
-  - internal/quota: daily request throttle for textract and comprehend (100/day)
-  - internal/telegram: net/http client, alert formatting, and webhook validator
-  - internal/costguard: resource inspection against non-free infrastructure
-  - internal/logging: structured json logging with request id extraction
-  - internal/awsconfig: retry and timeout wrappers for aws clients
-- frontend/: nextjs static export client with wcag aaa accessibility
-- infra/: terraform modules (storage, api, data, auth, notify)
-- fixtures/: generated scam screenshot images across all categories
-- openapi.yaml: typed api contract
+## Repository Structure
+- `cmd/`: Go CLI tools, devserver, and optional AWS Lambda handlers
+  - `cmd/devserver`: Local HTTP API server with in-memory stores
+  - `cmd/deploy`: Frontend build and Netlify static deployment helper (AWS steps commented)
+  - `cmd/golive`, `cmd/preflight`, `cmd/status`, `cmd/teardown`, `cmd/costguard`: Optional AWS operational utilities (disabled by default)
+  - `cmd/seed`, `cmd/smoke`, `cmd/gen_cases`: Fixture generation and verification tools
+  - `cmd/{presign,intake,analysis,caregiver_list,caregiver_status,digest,telegram_hook,caregiver_invite,senior_pair}`: Serverless Lambda handlers
+- `internal/`: Core Go domain logic
+  - `internal/risk`: Weighted scam signal matching, scoring, category classification, and wording lint
+  - `internal/hotline`: Official national fraud hotlines (US, UK, IN, AU, CA, NZ)
+  - `internal/store`, `internal/pairing`, `internal/caregiver`, `internal/telegram`, `internal/router`, `internal/quota`, `internal/costguard`, `internal/logging`, `internal/awsconfig`, `internal/comprehend`, `internal/textract`
+- `frontend/`: Next.js static export app
+  - `frontend/lib/analyzer.ts`: Client-side deterministic analyzer mirroring `internal/risk`
+  - `frontend/lib/standalone.ts`: Local caregiver feed, invite pairing, and auth persistence for zero-AWS hosting
+  - `frontend/lib/ocr.ts`: Browser Tesseract OCR worker using local `/tesseract/eng.traineddata.gz`
+- `infra/`: Terraform AWS stack (commented out in `main.tf` and `outputs.tf` by default)
+- `testdata/`: Evaluation suite (`cases/` and `holdout/`) and sample screenshots
+- `openapi.yaml`: API schema
 
-## operational commands
-- make preflight: validate configuration, credentials, and constraints
-- make go-live: complete one-touch build, terraform apply, and cdn deployment
-- make status: check live health, dlq queue depth, and service quotas
-- make teardown: empty storage and destroy all cloud resources safely
-- make dev: run local devserver and frontend with zero aws dependencies
-- make test: run go test suite and frontend vitest suite
-- make smoke: run local end-to-end verification loop
-- make smoke-live: run live verification loop against deployed aws stack
-- make seed: generate fixture images and verify scoring engine
-- make costguard: scan terraform files for non-free resource violations
-
-## conventions
-- go standard library first, no web frameworks, no orms
-- aws sdk go v2 only, errors wrapped with fmt.Errorf
-- pure functions for scoring signals with individual table tests
-- nextjs hand-written css with custom properties, minimum 60px touch targets
-- zero dollar target: serverless pay-per-request and free tier only
-- modes: auto (probe and fallback), on (cloud only), off/browser (zero subscription)
-- comments explain why, single line, lowercase, no full stop
+## Common Commands
+- `make dev`: Run local Go devserver + Next.js dev server
+- `make test`: Run Go tests and frontend Vitest suite
+- `make cases`: Run the risk case evaluation suite
+- `make build`: Build Next.js static export in `frontend/build`
+- `make check`: Format Go code, run `go vet`, and run TypeScript typecheck

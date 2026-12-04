@@ -1,153 +1,72 @@
-# sentry deployment guide
+# AskMe Deployment Guide
 
-step-by-step instructions to deploy sentry to a cold aws account.
+AskMe runs in **Zero-Cost Standalone Mode** by default so the live application works completely free on Netlify (or any static host) without an AWS account or billing risk.
 
-## prerequisites
+## Option 1: Zero-Cost Production Deployment on Netlify (Default)
 
-ensure the following tools are installed:
-- go 1.23 or newer
-- node.js 18 or newer (with npm)
-- terraform 1.5 or newer
-- aws cli configured with an administrator or power user profile
+No backend server or cloud database is required. Browser OCR (`tesseract.js`) and the deterministic risk engine run client-side, and `frontend/public/config.json` ships preconfigured with `"standalone": true`.
 
-verify credentials:
-```bash
-aws sts get-caller-identity
-```
+1. Install dependencies and build the static bundle:
+   ```bash
+   cd frontend
+   npm ci
+   npm run build
+   ```
+2. Deploy `frontend/build` to Netlify:
+   ```bash
+   netlify deploy --prod --dir=frontend/build
+   ```
+3. Security headers and Content Security Policy rules are picked up automatically from `frontend/public/_headers` and `netlify.toml`.
 
-## step 1: configure inputs
+## Option 2: Running with the Go Backend (`cmd/devserver`)
 
-copy the example inputs file:
-```bash
-cp inputs.example.json inputs.local.json
-```
+If you want a centralized HTTP API for multi-device sharing without AWS:
 
-edit `inputs.local.json` with your configuration:
-```json
-{
-  "aws_profile": "default",
-  "aws_region": "us-east-1",
-  "project_name": "sentry",
-  "environment": "prod",
-  "caregiver_email": "caregiver@example.com",
-  "budget_alert_email": "billing@example.com",
-  "telegram_bot_token": "",
-  "telegram_chat_id": "",
-  "use_comprehend": "auto",
-  "ocr_mode": "auto",
-  "frontend_host": "netlify",
-  "netlify_site_name": "sentry-security-krisnakk",
-  "allowed_origin": "https://sentry-security-krisnakk.netlify.app"
-}
-```
+1. Start the Go server (`backend-only` skips spawning `next dev`):
+   ```bash
+   go run ./cmd/devserver -backend-only
+   ```
+2. Set `"api_url": "http://localhost:8080"` (or your hosted Go server URL) and `"standalone": false` in `frontend/public/config.json`.
+3. Update `connect-src` in `frontend/public/_headers` to allow your backend origin, then rebuild and deploy `frontend/build`.
 
-### frontend hosting modes
+## Option 3: Optional AWS Serverless Deployment (Disabled by Default)
 
-- **netlify (recommended):** `frontend_host: "netlify"`. builds the static frontend and publishes it to netlify via the netlify cli. skips cloudfront distribution, configures strict csp and security headers in `_headers`, and restricts api gateway and uploads bucket cors to `allowed_origin`.
-- **cloudfront:** `frontend_host: "cloudfront"`. syncs the frontend build to an s3 bucket and serves it through an aws cloudfront distribution with origin access control.
+AWS deployment code is commented out across `infra/`, `Makefile`, `scripts/dev.ps1`, `cmd/deploy/main.go`, and `cmd/golive/main.go` so no paid AWS resources are created accidentally.
 
-### selecting operational modes
+If you want to deploy AskMe to your own AWS account (API Gateway HTTP API, ARM64 Lambdas, DynamoDB on-demand, S3, SQS, SNS, Cognito, CloudFront):
 
-- **auto (default):** `use_comprehend: "auto"`, `ocr_mode: "auto"`. probes textract and comprehend; if your aws account gets subscription errors, comprehend falls back to rules and textract hands off to the client-side browser ocr worker. uses eleven core services plus textract and comprehend when accessible.
-- **cloud on:** `use_comprehend: "on"`, `ocr_mode: "textract"`. enforces textract and comprehend. requires active aws subscriptions. uses all thirteen services.
-- **zero-subscription free mode:** `use_comprehend: "off"`, `ocr_mode: "browser"`. completely disables comprehend and textract. terraform creates no textract or comprehend policies. ocr runs in a browser web worker using self-hosted language data, and scoring runs via local rules. uses eleven services (s3, cloudfront, api gateway, lambda, dynamodb, sqs, sns, cognito, scheduler, cloudwatch, ssm). neither textract nor comprehend is used.
+### Prerequisites
+- Go 1.23+, Node.js 18+, Terraform 1.5+, and AWS CLI configured (`aws sts get-caller-identity`).
 
-telegram fields are optional. leave them empty if you only want email alerts.
-
-## step 2: run preflight check
-
-verify configuration, aws connectivity, terraform tooling, and free tier compliance before deploying:
-```bash
-make preflight
-```
-on windows powershell:
-```powershell
-.\scripts\dev.ps1 preflight
-```
-
-this checks:
-- presence and syntax of `inputs.local.json`
-- aws sts caller identity using your configured profile and region
-- terraform binary presence and formatting
-- strict zero-cost infrastructure allowlist across all terraform files
-- telegram bot token validation (if provided)
-
-## step 3: run go-live
-
-deploy everything in a single command:
-```bash
-make go-live
-```
-on windows powershell:
-```powershell
-.\scripts\dev.ps1 go-live
-```
-
-this automated command executes:
-1. preflight verification
-2. arm64 lambda compilation and sveltekit frontend build
-3. terraform apply with zero provisioned resources
-4. parameter population in aws ssm parameter store
-5. telegram webhook registration (if token is provided)
-6. runtime `/config.json` creation, s3 sync, and cloudfront cache invalidation
-7. live smoke test against the deployed endpoints
-
-note the outputs printed upon completion:
-- `Frontend URL`: public cloudfront address for seniors and caregivers
-- `Caregiver Sign In`: login path (`/caregiver`)
-- `API Gateway Endpoint`: base api url
-- `Cognito User Pool ID` and `Cognito App Client ID`
-
-## step 4: confirm sns email subscription
-
-open your email inbox for the address specified in `budget_alert_email`.
-find the email from aws notifications and click the subscription confirmation link.
-
-## step 5: create caregiver account
-
-open the frontend url in your browser and navigate to `/caregiver`.
-sign up with your email and password, or create an account via the aws cli:
-
-```bash
-USER_POOL_ID=$(terraform -chdir=infra output -raw user_pool_id)
-
-aws cognito-idp admin-create-user \
-  --user-pool-id "$USER_POOL_ID" \
-  --username "caregiver@example.com" \
-  --user-attributes Name=email,Value="caregiver@example.com" Name=email_verified,Value=true \
-  --message-action SUPPRESS
-
-aws cognito-idp admin-set-user-password \
-  --user-pool-id "$USER_POOL_ID" \
-  --username "caregiver@example.com" \
-  --password "YourSecurePassword123!" \
-  --permanent
-```
-
-once logged in to the portal:
-1. click `pair senior` to generate a 6-character single-use invite code.
-2. on the senior device, navigate to the frontend url and enter the code to link devices.
-
-## step 6: monitor system health
-
-check live deployment status, api availability, dlq depth, and daily quotas:
-```bash
-make status
-```
-on windows powershell:
-```powershell
-.\scripts\dev.ps1 status
-```
-
-## teardown
-
-to clean up and destroy all cloud resources safely:
-```bash
-make teardown
-```
-on windows powershell:
-```powershell
-.\scripts\dev.ps1 teardown
-```
-
-this empties the private uploads and frontend s3 buckets, removes ssm parameters, and destroys terraform resources without leaving orphan state.
+### Steps to Re-Enable AWS Deployment
+1. **Uncomment Terraform infrastructure**:
+   - Open `infra/main.tf` and uncomment the `locals` and `module` blocks (`storage`, `data`, `auth`, `notify`, `api`).
+   - Open `infra/outputs.tf` and uncomment the output blocks.
+2. **Uncomment Makefile / PowerShell AWS targets**:
+   - In `Makefile` (or `scripts/dev.ps1` on Windows), uncomment `preflight`, `go-live`, `status`, `teardown`, `build-lambdas`, `deploy`, `costguard`, `telegram-hook`, `plan`, `apply`, `destroy`, and `smoke-live`.
+3. **Configure environment inputs**:
+   ```bash
+   cp inputs.example.json inputs.local.json
+   ```
+   Fill in `aws_profile`, `aws_region`, `caregiver_email`, `budget_alert_email`, `allowed_origin`, and optional Telegram credentials. Set `use_comprehend: "off"` and `ocr_mode: "browser"` unless you intentionally want AWS Comprehend/Textract enabled.
+4. **Build ARM64 Lambdas & apply Terraform**:
+   ```bash
+   go run ./cmd/build -frontend
+   terraform -chdir=infra init
+   terraform -chdir=infra apply
+   ```
+5. **Configure frontend for your AWS endpoints**:
+   Read Terraform outputs (`terraform -chdir=infra output`) into `frontend/public/config.json`:
+   ```json
+   {
+     "api_url": "<terraform output api_url>",
+     "user_pool_id": "<terraform output user_pool_id>",
+     "user_pool_client_id": "<terraform output user_pool_client_id>",
+     "region": "<aws_region>",
+     "ocr_mode": "browser",
+     "standalone": false
+   }
+   ```
+   Add your `api_url` and S3 uploads bucket host to `connect-src` in `frontend/public/_headers`, rebuild `frontend/build`, and deploy to Netlify or S3/CloudFront.
+6. **Clean up AWS resources anytime**:
+   Run `go run ./cmd/teardown` (or `terraform -chdir=infra destroy`) to empty S3 buckets and destroy the stack.
