@@ -13,7 +13,7 @@ func TestValidateSourceDirectoryClean(t *testing.T) {
 	}
 
 	if len(violations) > 0 {
-		t.Errorf("expected 0 cost violations in sentry infra, got %d: %+v", len(violations), violations)
+		t.Errorf("expected 0 cost violations in infra, got %d: %+v", len(violations), violations)
 	}
 }
 

@@ -238,11 +238,21 @@ func (s *Server) routes() http.Handler {
 			s.handleMockCognitoAuth(w, r)
 			return
 		}
+		if strings.Contains(target, "SignUp") && !strings.Contains(target, "Confirm") {
+			w.Header().Set("Content-Type", "application/x-amz-json-1.1")
+			_, _ = w.Write([]byte(`{"UserConfirmed":true,"UserSub":"dev-caregiver-sub"}`))
+			return
+		}
+		if strings.Contains(target, "ConfirmSignUp") || strings.Contains(target, "ResendConfirmationCode") {
+			w.Header().Set("Content-Type", "application/x-amz-json-1.1")
+			_, _ = w.Write([]byte(`{}`))
+			return
+		}
 
 		if r.URL.Path == "/" || r.URL.Path == "/api/health" {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(`{"status":"healthy","service":"sentry"}`))
+			_, _ = w.Write([]byte(`{"status":"healthy","service":"askme"}`))
 			return
 		}
 
@@ -273,9 +283,9 @@ func (s *Server) handleMockCognitoAuth(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/x-amz-json-1.1")
 	resp := map[string]interface{}{
 		"AuthenticationResult": map[string]interface{}{
-			"AccessToken":  "dev-access-token-sentry-caregiver",
-			"IdToken":      "dev-id-token-sentry-caregiver",
-			"RefreshToken": "dev-refresh-token-sentry-caregiver",
+			"AccessToken":  "dev-access-token-askme-caregiver",
+			"IdToken":      "dev-id-token-askme-caregiver",
+			"RefreshToken": "dev-refresh-token-askme-caregiver",
 			"ExpiresIn":    3600,
 			"TokenType":    "Bearer",
 		},
@@ -667,6 +677,7 @@ func (s *Server) handleSeniorPair(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Code     string `json:"code"`
 		DeviceID string `json:"device_id"`
+		SeniorID string `json:"senior_id"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid json", http.StatusBadRequest)
@@ -674,9 +685,12 @@ func (s *Server) handleSeniorPair(w http.ResponseWriter, r *http.Request) {
 	}
 
 	code := strings.ToUpper(strings.TrimSpace(req.Code))
-	deviceID := strings.TrimSpace(req.DeviceID)
+	deviceID := strings.TrimSpace(req.SeniorID)
+	if deviceID == "" {
+		deviceID = strings.TrimSpace(req.DeviceID)
+	}
 	if code == "" || deviceID == "" {
-		http.Error(w, "code and device_id are required", http.StatusBadRequest)
+		http.Error(w, "code and senior_id are required", http.StatusBadRequest)
 		return
 	}
 
@@ -718,7 +732,7 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("sentry local backend listening on http://localhost:%s", port)
+		log.Printf("askme local backend listening on http://localhost:%s", port)
 		if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("server error: %v", err)
 		}
@@ -739,7 +753,7 @@ func main() {
 		if err := frontendCmd.Start(); err != nil {
 			log.Printf("could not start frontend: %v (run npm run dev in frontend manually)", err)
 		} else {
-			log.Printf("sentry frontend starting via nextjs")
+			log.Printf("askme frontend starting via nextjs")
 		}
 	}
 
@@ -747,7 +761,7 @@ func main() {
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	<-stop
 
-	log.Println("shutting down sentry dev server...")
+	log.Println("shutting down askme dev server...")
 	if frontendCmd != nil && frontendCmd.Process != nil {
 		_ = frontendCmd.Process.Kill()
 	}

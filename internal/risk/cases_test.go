@@ -88,7 +88,6 @@ func TestExecuteCaseSuite(t *testing.T) {
 			}
 		}
 
-		// Check severe threats
 		isSevere := strings.Contains(tc.ID, "otp") ||
 			strings.Contains(tc.ID, "digital-arrest") ||
 			strings.Contains(tc.ID, "bank-blocked")
@@ -104,7 +103,6 @@ func TestExecuteCaseSuite(t *testing.T) {
 			matchStr = "FAIL"
 		}
 
-		// Derive scam type and variant from id
 		scamType := tc.ExpectedCategory
 		variant := "clean"
 		if strings.Contains(tc.ID, "sloppy") {
@@ -124,7 +122,6 @@ func TestExecuteCaseSuite(t *testing.T) {
 			matchStr, duration.Round(time.Microsecond),
 		)
 
-		// Verify wording lint on the output
 		var isDamageControl bool
 		for _, m := range matches {
 			if m.ID == "damage_control_stated" {

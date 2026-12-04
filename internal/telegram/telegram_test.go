@@ -16,7 +16,7 @@ func TestFormatAlertMessage(t *testing.T) {
 		"2026-10-29T03:00:00Z",
 	)
 
-	if !strings.Contains(msg, "*SENTRY ALERT*") {
+	if !strings.Contains(msg, "*ASKME ALERT*") {
 		t.Errorf("expected alert title in message, got %s", msg)
 	}
 	if !strings.Contains(msg, "HIGH") {

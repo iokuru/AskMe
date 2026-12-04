@@ -83,7 +83,7 @@ func handleList(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events
 	ctx = logging.WithRequestID(ctx, req.RequestContext.RequestID)
 
 	if req.RequestContext.HTTP.Path == "/api/health" || req.RawPath == "/api/health" {
-		return jsonResponse(req, http.StatusOK, []byte(`{"status":"healthy","service":"sentry"}`)), nil
+		return jsonResponse(req, http.StatusOK, []byte(`{"status":"healthy","service":"askme"}`)), nil
 	}
 
 	if incidentStore == nil {

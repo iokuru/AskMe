@@ -222,7 +222,7 @@ func (c *Client) GetMe(ctx context.Context, token string) (*User, error) {
 
 func FormatAlertMessage(category, level, detectedOneLine, hotlineName, hotlineNumber, incidentID, timestamp string) (string, [][]InlineKeyboardButton) {
 	text := fmt.Sprintf(
-		"*SENTRY ALERT*\n\n"+
+		"*ASKME ALERT*\n\n"+
 			"*Severity:* %s\n"+
 			"*Category:* %s\n"+
 			"*Detected:* %s\n"+

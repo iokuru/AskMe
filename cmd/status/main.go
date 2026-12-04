@@ -41,7 +41,7 @@ func main() {
 	localFlag := flag.Bool("local", false, "check local devserver health instead of deployed AWS resources")
 	flag.Parse()
 
-	fmt.Println("Sentry status report")
+	fmt.Println("AskMe status report")
 
 	var items []StatusItem
 	httpClient := &http.Client{Timeout: 5 * time.Second}

@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Sentry API
+  title: AskMe API
   version: 1.0.0
   description: Scam detection and caregiver notification API for older adults.
 

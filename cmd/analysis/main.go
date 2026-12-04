@@ -281,12 +281,12 @@ func notifyCaregivers(ctx context.Context, inc *model.Incident, score int, categ
 				signalList = append(signalList, fmt.Sprintf("- %s: %s", m.Name, m.Description))
 			}
 
-			subject := fmt.Sprintf("[Sentry Alert] High risk scam detected (score %d/100)", score)
+			subject := fmt.Sprintf("[AskMe Alert] High risk scam detected (score %d/100)", score)
 			if isDamageControl {
-				subject = fmt.Sprintf("[Sentry Alert] URGENT ACTION TAKEN (score %d/100)", score)
+				subject = fmt.Sprintf("[AskMe Alert] URGENT ACTION TAKEN (score %d/100)", score)
 			}
 			body := fmt.Sprintf(
-				"Sentry detected an incident requiring caregiver attention.\n\n"+
+				"AskMe detected an incident requiring caregiver attention.\n\n"+
 					"Incident ID: %s\n"+
 					"Risk Score: %d / 100\n"+
 					"Category: %s\n"+
