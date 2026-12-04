@@ -18,7 +18,7 @@ export const sampleScenarios: Scenario[] = [
     category: "Bank Impersonation",
     icon: Landmark,
     title: "Suspicious Debit Alert",
-    message: "ALERT: Unauthorized charge of $489.90 at Apple Store. Reply NO or click sentry-bank-verify.com to lock card immediately.",
+    message: "ALERT: Unauthorized charge of $489.90 at Apple Store. Reply NO or click chase-bank-verify.com to lock card immediately.",
     tagColor: "#f59e0b",
   },
   {

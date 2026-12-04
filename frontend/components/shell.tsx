@@ -17,7 +17,7 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
   return (
     <div className="app-shell">
       <aside className="app-rail">
-        <Link href="/" className="rail-brand">Sentry</Link>
+        <Link href="/" className="rail-brand">AskMe</Link>
         <nav className="rail-nav" aria-label="Main navigation">
           <h2 className="rail-heading">Workspace</h2>
           <Link href="/check" className={isSenior ? "rail-link rail-link-active" : "rail-link"} aria-current={isSenior ? "page" : undefined}>

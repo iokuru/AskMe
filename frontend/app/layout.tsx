@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "../styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Sentry — Check before you reply",
+  title: "AskMe | Check before you reply",
   description: "Upload a screenshot or paste the text. See what to do next.",
 };
 

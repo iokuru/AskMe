@@ -112,7 +112,6 @@
   background: #5d8c27;
 }
 
-/* Delivery Message & Demo Card Section: Using same font as Try a Sample */
 .hero-art {
   position: relative;
   min-height: 450px;
@@ -275,8 +274,9 @@
 .incoming-bubble span {
   display: inline-block;
   margin-top: 7px;
-  color: #567629;
+  color: #354b14;
   font-size: 12px;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -558,7 +558,7 @@
 
 .steps-list li {
   display: grid;
-  grid-template-columns: 36px 1fr 18px;
+  grid-template-columns: 28px 1fr;
   align-items: center;
   gap: 12px;
   padding: 14px 0;

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { X, Copy, Check, Send } from "lucide-react";
 import { Button } from "@/components/button";
 import { loadAppConfig } from "@/lib/config";
+import { createLocalInvite } from "@/lib/standalone";
 
 export interface InviteModalProps {
   token: string;
@@ -12,6 +13,7 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
   const [code, setCode] = useState<string | null>(null);
   const [seniorName, setSeniorName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,6 +24,12 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
 
     try {
       const config = await loadAppConfig();
+      if (!config.apiUrl) {
+        setIsStandalone(true);
+        setCode(createLocalInvite(seniorName));
+        return;
+      }
+
       const res = await fetch(`${config.apiUrl}/api/caregiver/invites`, {
         method: "POST",
         headers: {
@@ -119,7 +127,9 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
                 <Send size={18} />
               </span>
               <p className="telegram-text">
-                To receive alerts via Telegram, send <code>/start {code}</code> to your Sentry Telegram bot.
+                {isStandalone
+                  ? `Share this code with your family member so they can link their device under Check a message.`
+                  : `To receive alerts via Telegram, send /start ${code} to your AskMe Telegram bot.`}
               </p>
             </div>
 

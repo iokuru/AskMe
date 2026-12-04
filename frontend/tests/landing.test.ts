@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { metadata } from "../app/layout";
 
 describe("landing page metadata and branding", () => {
-  it("uses sentry brand in site title", () => {
+  it("uses askme brand in site title", () => {
     const title = String(metadata.title || "");
-    expect(title).toContain("Sentry");
+    expect(title).toContain("AskMe");
     expect(title).not.toContain("Take a moment");
   });
 

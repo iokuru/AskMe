@@ -16,7 +16,13 @@ import { FailureCard } from "@/components/failure-card";
 import { QuotaCard } from "@/components/quota-card";
 import { Button } from "@/components/button";
 import { PracticeScenarios, sampleScenarios } from "@/components/practice-scenarios";
+import { HistoryDrawer } from "@/components/history-drawer";
+import { PairingModal } from "@/components/pairing-modal";
 import { downscaleImage } from "@/lib/downscale";
+import { loadAppConfig } from "@/lib/config";
+import { getOrCreateDeviceId } from "@/lib/device";
+import { saveLastResult } from "@/lib/storage";
+import { saveLocalIncident } from "@/lib/standalone";
 import {
   requestPresignedUrl,
   uploadImageToS3,
@@ -32,6 +38,8 @@ import {
   AlignLeft,
   Upload,
   ClipboardPaste,
+  Link2,
+  X,
 } from "lucide-react";
 
 type FlowState = "idle" | "uploading" | "extracting" | "analyzing" | "result" | "quota" | "error";
@@ -64,9 +72,11 @@ export default function SeniorPage() {
   const [selectedCountry, setSelectedCountry] = useState("US");
   const [result, setResult] = useState<IncidentResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showPairingModal, setShowPairingModal] = useState(false);
 
   useEffect(() => {
-    setSelectedCountry(detectBrowserCountry());
+    const detectedCountry = detectBrowserCountry();
+    setSelectedCountry(detectedCountry);
     const params = new URLSearchParams(window.location.search);
     const requestedMode = params.get("mode");
     if (requestedMode === "image" || requestedMode === "text" || requestedMode === "practice") {
@@ -78,7 +88,7 @@ export default function SeniorPage() {
       const textToRun = match ? match.message : requestedScenario;
       setPastedMessage(textToRun);
       setInputMode("text");
-      void executeCheck(textToRun);
+      void executeCheck(textToRun, detectedCountry);
     }
   }, []);
 
@@ -113,50 +123,75 @@ export default function SeniorPage() {
     setInputMode("text");
   };
 
-  const executeCheck = async (textOverride?: string) => {
+  const blobToDataUrl = (blob: Blob): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.onerror = () => reject(new Error("Could not read image"));
+      reader.readAsDataURL(blob);
+    });
+
+  const executeCheck = async (textOverride?: string, countryOverride?: string) => {
     const activeFile = inputMode === "image" && !textOverride ? selectedFile : null;
     const activeText = textOverride !== undefined
       ? textOverride.trim()
       : (pastedMessage.trim() || contextText.trim());
     if (!activeFile && !activeText) return;
 
+    const activeCountry = countryOverride || selectedCountry;
     setErrorMessage(null);
 
     try {
+      const config = await loadAppConfig();
       let objectKey: string | undefined;
-      let preparedBlob: Blob | undefined;
-
+      let thumbnailDataUrl: string | undefined;
       let extractedText = "";
+
       if (activeFile) {
-        setFlowState("uploading");
+        setFlowState("extracting");
         window.scrollTo({ top: 0, behavior: "smooth" });
         const { blob } = await downscaleImage(activeFile);
-        preparedBlob = blob;
 
-        setFlowState("extracting");
         try {
           extractedText = await extractTextInBrowser(blob);
         } catch (ocrErr) {
           console.warn("Client-side OCR warning:", ocrErr);
         }
 
-        setFlowState("uploading");
-        const presign = await requestPresignedUrl(blob.type || "image/jpeg", activeFile.name);
-        await uploadImageToS3(presign.upload_url, blob);
-        objectKey = presign.image_key;
+        if (config.apiUrl) {
+          setFlowState("uploading");
+          const presign = await requestPresignedUrl(blob.type || "image/jpeg", activeFile.name);
+          await uploadImageToS3(presign.upload_url, blob);
+          objectKey = presign.image_key;
+        } else {
+          try {
+            thumbnailDataUrl = await blobToDataUrl(blob);
+          } catch {
+          }
+        }
+      }
+
+      const combinedText = [extractedText.trim(), activeText].filter(Boolean).join("\n");
+      if (!combinedText) {
+        setErrorMessage("No readable text was found in this image. Try cropping closer to the message or paste the text directly.");
+        setFlowState("error");
+        return;
       }
 
       setFlowState("analyzing");
       window.scrollTo({ top: 0, behavior: "smooth" });
 
-      const combinedText = [extractedText, activeText].filter(Boolean).join("\n");
       const intakeRes = await submitIntake({
         image_key: objectKey,
-        user_context: combinedText || undefined,
-        country: selectedCountry,
+        user_context: combinedText,
+        country: activeCountry,
       });
 
       const completed = await pollIncidentResult(intakeRes.incident_id);
+      if (!config.apiUrl && thumbnailDataUrl) {
+        saveLocalIncident(completed, getOrCreateDeviceId(), thumbnailDataUrl);
+      }
+      saveLastResult(completed);
       setResult(completed);
       setFlowState("result");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -205,28 +240,28 @@ export default function SeniorPage() {
             </header>
 
             <section className="gallery-section" aria-labelledby="start-heading">
-              <div className="section-heading"><div><h2 id="start-heading">Start with a message</h2><p>Choose the format you have on hand.</p></div><span className="section-count">01 — 03</span></div>
+              <div className="section-heading"><div><h2 id="start-heading">Start with a message</h2><p>Choose the format you have on hand.</p></div></div>
               <div className="mode-gallery" role="tablist" aria-label="Choose a message format">
                 <button type="button" role="tab" aria-selected={inputMode === "image"} className={`mode-card ${inputMode === "image" ? "mode-selected" : ""}`} onClick={() => setInputMode("image")}>
-                  <span className="mode-card-head"><span className="mode-icon"><ImageIcon size={17} /></span><span className="mode-index">01</span></span>
-                  <span className="mode-preview upload-preview"><span className="preview-file"><Upload size={18} /><span>Screenshot or photo</span></span><span className="preview-action">Choose image <span>↗</span></span></span>
+                  <span className="mode-card-head"><span className="mode-icon"><ImageIcon size={17} /></span><span className="mode-index">Photo</span></span>
+                  <span className="mode-preview upload-preview"><span className="preview-file"><Upload size={18} /><span>Screenshot or photo</span></span><span className="preview-action">Choose image <span>Select</span></span></span>
                   <span className="mode-card-title">Screenshot</span><span className="mode-card-copy">Upload a photo or paste one from your clipboard.</span>
                 </button>
                 <button type="button" role="tab" aria-selected={inputMode === "text"} className={`mode-card ${inputMode === "text" ? "mode-selected" : ""}`} onClick={() => setInputMode("text")}>
-                  <span className="mode-card-head"><span className="mode-icon"><AlignLeft size={17} /></span><span className="mode-index">02</span></span>
+                  <span className="mode-card-head"><span className="mode-icon"><AlignLeft size={17} /></span><span className="mode-index">Text</span></span>
                   <span className="mode-preview text-preview"><span className="preview-lines"><i /><i /><i /></span><span className="preview-cursor" /></span>
                   <span className="mode-card-title">Message text</span><span className="mode-card-copy">Paste the words you received, links included.</span>
                 </button>
                 <button type="button" role="tab" aria-selected={inputMode === "practice"} className={`mode-card ${inputMode === "practice" ? "mode-selected" : ""}`} onClick={() => setInputMode("practice")}>
-                  <span className="mode-card-head"><span className="mode-icon"><ClipboardPaste size={17} /></span><span className="mode-index">03</span></span>
+                  <span className="mode-card-head"><span className="mode-icon"><ClipboardPaste size={17} /></span><span className="mode-index">Samples</span></span>
                   <span className="mode-preview sample-preview"><span className="sample-bubble">Your parcel is on hold. Pay a small redelivery fee now.</span><span className="sample-time">11:42 AM</span></span>
-                  <span className="mode-card-title">Try a sample</span><span className="mode-card-copy">Walk through a practice message first.</span>
+                  <span className="mode-card-title">Try a sample</span><span className="mode-card-copy">Walk through a sample message first.</span>
                 </button>
               </div>
             </section>
 
             <section className="active-workspace" aria-labelledby="workspace-title">
-              <div className="active-workspace-heading"><div><span className="workspace-index">{inputMode === "image" ? "01" : inputMode === "text" ? "02" : "03"}</span><div><h2 id="workspace-title">{inputMode === "image" ? "Add a screenshot" : inputMode === "text" ? "Paste the message" : "Practice with a sample"}</h2><p>{inputMode === "image" ? "Your image is processed for this check only." : inputMode === "text" ? "Include the sender or any unusual details if useful." : "Select a message to load it into the checker."}</p></div></div></div>
+              <div className="active-workspace-heading"><div><span className="workspace-index">{inputMode === "image" ? <ImageIcon size={17} /> : inputMode === "text" ? <AlignLeft size={17} /> : <ClipboardPaste size={17} />}</span><div><h2 id="workspace-title">{inputMode === "image" ? "Add a screenshot" : inputMode === "text" ? "Paste the message" : "Try a sample message"}</h2><p>{inputMode === "image" ? "Your image is processed for this check only." : inputMode === "text" ? "Include the sender or any unusual details if useful." : "Select a message to run a check right away."}</p></div></div></div>
               <div className="workspace-body">
                 {inputMode === "image" && <div className="input-pane">{!selectedFile ? <Dropzone onFileSelect={handleFileSelect} onTextPaste={handleTextPaste} /> : previewUrl && <PreviewCard file={selectedFile} previewUrl={previewUrl} onClear={handleClearFile} />}<ContextNote mode="context" value={contextText} onChange={setContextText} /></div>}
                 {inputMode === "text" && <div className="input-pane"><ContextNote mode="paste" value={pastedMessage} onChange={setPastedMessage} /></div>}
@@ -234,7 +269,14 @@ export default function SeniorPage() {
                 {inputMode !== "practice" && <div className="workspace-submit"><CheckButton onClick={handleCheck} hasInput={hasInput} loading={false} /></div>}
               </div>
             </section>
-            <div className="privacy-line"><span className="privacy-dot" /> No account needed <span className="privacy-separator">·</span> Your screenshot is deleted after its check</div>
+            <div className="privacy-line"><span className="privacy-dot" /> No account needed <span className="privacy-separator">·</span> Your screenshot is cleared after its check</div>
+            <div className="check-footer-tools">
+              <HistoryDrawer />
+              <button type="button" className="pair-trigger-btn" onClick={() => setShowPairingModal(true)}>
+                <Link2 size={16} aria-hidden="true" />
+                <span>Link a family caregiver</span>
+              </button>
+            </div>
           </div>
         )}
 
@@ -329,6 +371,23 @@ export default function SeniorPage() {
             </div>
           </div>
         )}
+
+        {showPairingModal && (
+          <div className="pair-modal-overlay" role="dialog" aria-modal="true" aria-label="Link with a trusted caregiver">
+            <div className="pair-modal-backdrop" onClick={() => setShowPairingModal(false)} />
+            <div className="pair-modal-dialog">
+              <button
+                type="button"
+                className="pair-modal-close"
+                onClick={() => setShowPairingModal(false)}
+                aria-label="Close caregiver link dialog"
+              >
+                <X size={18} />
+              </button>
+              <PairingModal onClose={() => setShowPairingModal(false)} />
+            </div>
+          </div>
+        )}
       </div>
 
       <style jsx>{`
@@ -384,7 +443,6 @@ export default function SeniorPage() {
         .privacy-line { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--text-muted); font-size:13px; }
         .privacy-separator { color:var(--text-subtle); }
 
-        /* Result View */
         .result-layout {
           max-width: 1000px;
           margin: 20px auto 0;
@@ -414,18 +472,18 @@ export default function SeniorPage() {
           letter-spacing: 0.08em;
           padding: 4px 10px;
           border-radius: 999px;
-          background: rgba(220, 38, 38, 0.12);
-          color: #dc2626;
+          background: var(--color-danger-subtle);
+          color: var(--color-danger);
         }
 
         .result-eyebrow.medium {
-          background: rgba(217, 119, 6, 0.14);
-          color: #b45309;
+          background: var(--color-accent-subtle);
+          color: var(--color-accent);
         }
 
         .result-eyebrow.low {
-          background: rgba(22, 163, 74, 0.12);
-          color: #15803d;
+          background: var(--color-safe-subtle);
+          color: var(--color-safe);
         }
 
         .result-category-badge {
@@ -528,6 +586,79 @@ export default function SeniorPage() {
 
         .page-active {
           min-height: 70vh;
+        }
+
+        .check-footer-tools {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 16px;
+        }
+
+        .check-footer-tools :global(.history-wrapper) {
+          margin-top: 0;
+        }
+
+        .pair-trigger-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: none;
+          border: none;
+          color: var(--text-muted);
+          font-size: 0.95rem;
+          font-weight: 600;
+          cursor: pointer;
+          padding: 8px 12px;
+          border-radius: var(--radius-sm);
+        }
+
+        .pair-trigger-btn:hover {
+          color: var(--color-primary);
+        }
+
+        .pair-modal-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 200;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+        }
+
+        .pair-modal-backdrop {
+          position: absolute;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.45);
+        }
+
+        .pair-modal-dialog {
+          position: relative;
+          z-index: 201;
+          width: 100%;
+          max-width: 480px;
+        }
+
+        .pair-modal-close {
+          position: absolute;
+          top: 14px;
+          right: 14px;
+          z-index: 202;
+          display: grid;
+          place-items: center;
+          width: 34px;
+          height: 34px;
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          background: var(--bg-card);
+          color: var(--text-muted);
+          cursor: pointer;
+        }
+
+        .pair-modal-close:hover {
+          color: var(--text-main);
         }
 
         @media (max-width: 900px) { .mode-gallery { gap:11px; }.mode-card { padding:12px; }.mode-card-copy { font-size:12px; } }

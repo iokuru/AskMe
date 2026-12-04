@@ -16,7 +16,7 @@ export function QuotaCard({ country }: QuotaCardProps) {
         <div>
           <h2 className="quota-title">Daily check limit reached</h2>
           <p className="quota-desc">
-            To ensure Sentry remains completely free for everyone, checks are limited each day. Daily checks will reset tomorrow morning.
+            To ensure AskMe remains completely free for everyone, checks are limited each day. Daily checks will reset tomorrow morning.
           </p>
         </div>
       </div>

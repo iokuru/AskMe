@@ -5,9 +5,9 @@ import { Shell } from "@/components/shell";
 import { ArrowRight, Check, Clock3, Image, MessageSquareText, UploadCloud, UsersRound } from "lucide-react";
 
 const steps = [
-  { number: "01", title: "Bring the message", text: "Use a screenshot, paste the text, or try a sample message." },
-  { number: "02", title: "Get a clear read", text: "See what deserves a pause, explained in plain language." },
-  { number: "03", title: "Choose a safe next step", text: "Use a practical action and the right official contact for your region." },
+  { number: "1", title: "Bring the message", text: "Use a screenshot, paste the text, or try a sample message." },
+  { number: "2", title: "Get a clear read", text: "See what deserves a pause, explained in plain language." },
+  { number: "3", title: "Choose a safe next step", text: "Use a practical action and the right official contact for your region." },
 ];
 
 export default function HomePage() {
@@ -41,7 +41,7 @@ export default function HomePage() {
             </div>
             <div className="message-window">
               <div className="window-header">
-                <span className="window-avatar">M</span>
+                <span className="window-avatar">D</span>
                 <div className="window-meta">
                   <div className="window-title-row">
                     <strong>Delivery update</strong>
@@ -49,7 +49,6 @@ export default function HomePage() {
                   </div>
                   <small>Text message · today</small>
                 </div>
-                <span className="window-dots">•••</span>
               </div>
               <div className="conversation" aria-label="Conversation history about a suspicious parcel fee">
                 <div className="conversation-turn incoming">
@@ -74,26 +73,26 @@ export default function HomePage() {
                 <span>Check this example</span>
                 <ArrowRight size={13} />
               </Link>
-              <span>01 / 03</span>
+              <span>Sample message</span>
             </div>
           </div>
         </section>
 
         <section className="landing-gallery" aria-labelledby="start-title">
-          <div className="gallery-heading"><div><p className="section-kicker">START WITH WHAT YOU HAVE</p><h2 id="start-title">Bring the message in.</h2><p>Choose a format to open the right part of the checker.</p></div><span className="gallery-count">01 <i /> 03</span></div>
+          <div className="gallery-heading"><div><p className="section-kicker">WAYS TO CHECK</p><h2 id="start-title">Bring the message in.</h2><p>Choose a format to open the right part of the checker.</p></div></div>
           <div className="entry-gallery">
             <article className="entry-card">
-              <div className="entry-head"><span className="entry-icon"><Image size={17} /></span><span>01</span></div>
+              <div className="entry-head"><span className="entry-icon"><Image size={17} /></span><span>Photo</span></div>
               <div className="entry-preview upload-preview"><UploadCloud size={24} /><strong>Drop an image here</strong><small>PNG · JPG · HEIC</small></div>
               <div className="entry-copy"><div><h3>Screenshot or photo</h3><p>Upload a message or use a screenshot from your camera roll.</p></div><Link href="/check?mode=image" aria-label="Check a screenshot" className="entry-link"><ArrowRight size={17} /></Link></div>
             </article>
             <article className="entry-card">
-              <div className="entry-head"><span className="entry-icon"><MessageSquareText size={17} /></span><span>02</span></div>
+              <div className="entry-head"><span className="entry-icon"><MessageSquareText size={17} /></span><span>Text</span></div>
               <div className="entry-preview text-entry-preview"><span className="text-lines"><i /><i /><i /></span><span className="text-caret" /></div>
               <div className="entry-copy"><div><h3>Paste the message</h3><p>Include the wording, sender, or link that made you pause.</p></div><Link href="/check?mode=text" aria-label="Paste message text" className="entry-link"><ArrowRight size={17} /></Link></div>
             </article>
             <article className="entry-card">
-              <div className="entry-head"><span className="entry-icon"><Clock3 size={17} /></span><span>03</span></div>
+              <div className="entry-head"><span className="entry-icon"><Clock3 size={17} /></span><span>Sample</span></div>
               <div className="entry-preview practice-entry-preview"><div className="practice-bubble">Your account will close today. Verify your details to keep access.</div><small>Unknown sender · 9:18 AM</small></div>
               <div className="entry-copy"><div><h3>Try a sample</h3><p>See how a message review works before using your own.</p></div><Link href="/check?mode=practice" aria-label="Try a sample message" className="entry-link"><ArrowRight size={17} /></Link></div>
             </article>
@@ -101,16 +100,16 @@ export default function HomePage() {
         </section>
 
         <section className="how-panel" aria-labelledby="how-title">
-          <div className="how-copy"><p className="section-kicker">A SMALL PAUSE GOES A LONG WAY</p><h2 id="how-title">A clear read.<br />A useful next step.</h2><p>Review the details at your own pace. You stay in control of what happens next.</p></div>
-          <ol className="steps-list">{steps.map((step) => <li key={step.number}><span>{step.number}</span><div><h3>{step.title}</h3><p>{step.text}</p></div><ArrowRight size={16} /></li>)}</ol>
+          <div className="how-copy"><p className="section-kicker">HOW IT WORKS</p><h2 id="how-title">A clear read.<br />A useful next step.</h2><p>Review the details at your own pace. You stay in control of what happens next.</p></div>
+          <ol className="steps-list">{steps.map((step) => <li key={step.number}><span>{step.number}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol>
         </section>
 
         <section className="family-band">
           <div className="family-symbol"><UsersRound size={19} /></div>
-          <div className="family-copy"><p className="section-kicker">FOR FAMILY</p><h2>Someone you trust can stay in the loop.</h2><p>Family Circle gives a caregiver a place to review shared alerts and follow up.</p></div>
+          <div className="family-copy"><p className="section-kicker">FOR FAMILY</p><h2>Someone you trust can stay in the loop.</h2><p>Share alerts with a trusted caregiver so they can review and follow up.</p></div>
           <Link href="/caregiver" className="family-cta">Open family space <ArrowRight size={15} /></Link>
         </section>
-        <footer className="landing-footer"><span>Sentry</span><Link href="/check">Message check <ArrowRight size={13} /></Link></footer>
+        <footer className="landing-footer"><span>AskMe</span><Link href="/check">Message check <ArrowRight size={13} /></Link></footer>
       </div>
       <style jsx>{`
         .landing-page { width:100%; max-width:1220px; margin:0 auto; color:var(--text-main); padding-bottom:clamp(56px,8vh,90px); }
@@ -149,7 +148,7 @@ export default function HomePage() {
         .chat-bubble { width:fit-content; max-width:100%; margin:0; padding:11px 13px; border-radius:var(--radius-md); color:var(--sample-ink); font-size:13px; line-height:1.5; font-weight:450; overflow-wrap:anywhere; }
         .incoming-bubble { border-bottom-left-radius:3px; background:var(--sample-bubble); }
         .outgoing-bubble { border-bottom-right-radius:3px; background:var(--outgoing-bubble); color:var(--outgoing-ink); }
-        .incoming-bubble span { display:inline-block; margin-top:7px; color:#567629; font-size:12px; text-decoration:underline; text-underline-offset:2px; }
+        .incoming-bubble span { display:inline-block; margin-top:7px; color:#354b14; font-size:12px; font-weight:500; text-decoration:underline; text-underline-offset:2px; }
         .art-index { display:flex; justify-content:space-between; align-items:center; margin-top:14px; color:var(--text-muted); font-size:12px; }
         :global(.demo-check-link) { display:inline-flex; align-items:center; gap:5px; color:var(--color-primary); font-weight:600; text-decoration:none; }
         :global(.demo-check-link:hover) { text-decoration:underline; }
@@ -188,7 +187,7 @@ export default function HomePage() {
         .how-copy h2 { margin-top:12px; font-size:clamp(24px,3vw,35px); line-height:1.1; letter-spacing:-.04em; font-weight:630; }
         .how-copy > p:last-child { max-width:340px; margin-top:12px; color:var(--text-muted); font-size:14px; line-height:1.55; }
         .steps-list { list-style:none; display:grid; }
-        .steps-list li { display:grid; grid-template-columns:36px 1fr 18px; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border-light); }
+        .steps-list li { display:grid; grid-template-columns:28px 1fr; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border-light); }
         .steps-list li:last-child { border-bottom:0; }
         .steps-list li > span { color:var(--color-primary); font:11px var(--font-mono); }
         .steps-list h3 { font-size:14px; font-weight:620; }

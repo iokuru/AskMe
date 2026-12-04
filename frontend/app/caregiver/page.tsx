@@ -14,13 +14,16 @@ import {
   confirmSignUpCaregiver,
   resendConfirmationCode,
   signOutCaregiver,
+  signInDemoCaregiver,
   type AuthSession,
 } from "@/lib/auth";
 import { loadAppConfig } from "@/lib/config";
 import { normalizeIncident } from "@/lib/api";
+import { loadLocalIncidents, updateLocalIncidentStatus } from "@/lib/standalone";
 
 export default function CaregiverPage() {
   const [session, setSession] = useState<AuthSession | null>(null);
+  const [isStandaloneAuth, setIsStandaloneAuth] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup" | "confirm">("signin");
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -40,6 +43,9 @@ export default function CaregiverPage() {
   useEffect(() => {
     const s = getStoredSession();
     if (s) setSession(s);
+    loadAppConfig().then((cfg) => {
+      setIsStandaloneAuth(!cfg.userPoolClientId);
+    });
   }, []);
 
   useEffect(() => {
@@ -50,6 +56,14 @@ export default function CaregiverPage() {
     const fetchFeed = async () => {
       try {
         const config = await loadAppConfig();
+        if (!config.apiUrl) {
+          if (!isCancelled) {
+            setIncidents(loadLocalIncidents());
+            setFeedError(null);
+          }
+          return;
+        }
+
         const res = await fetch(`${config.apiUrl}/api/caregiver/incidents`, {
           headers: {
             Authorization: `Bearer ${session.token}`,
@@ -92,7 +106,7 @@ export default function CaregiverPage() {
 
   useEffect(() => {
     if (typeof document !== "undefined") {
-      document.title = openCount > 0 ? `(${openCount}) Caregiver Feed — Sentry` : "Caregiver Feed — Sentry";
+      document.title = openCount > 0 ? `(${openCount}) Caregiver Feed | AskMe` : "Caregiver Feed | AskMe";
     }
   }, [openCount]);
 
@@ -128,7 +142,11 @@ export default function CaregiverPage() {
     if (res.success) {
       if (res.needsConfirmation) {
         setAuthMode("confirm");
-        setAuthSuccessMsg(`A verification code was sent to ${loginEmail.trim()}. Enter it below to activate your account.`);
+        setAuthSuccessMsg(
+          res.codeHint
+            ? `Account created. Enter verification code ${res.codeHint} below to activate your account.`
+            : `A verification code was sent to ${loginEmail.trim()}. Enter it below to activate your account.`
+        );
       } else {
         const loginRes = await signInCaregiver(loginEmail, loginPassword);
         if (loginRes.success && loginRes.session) {
@@ -172,7 +190,11 @@ export default function CaregiverPage() {
     const res = await resendConfirmationCode(loginEmail);
     setIsResending(false);
     if (res.success) {
-      setAuthSuccessMsg(`A new code was sent to ${loginEmail.trim()}.`);
+      setAuthSuccessMsg(
+        res.codeHint
+          ? `Use verification code ${res.codeHint} to activate your account.`
+          : `A new code was sent to ${loginEmail.trim()}.`
+      );
     } else {
       setLoginError(res.error || "Could not resend code.");
     }
@@ -194,6 +216,13 @@ export default function CaregiverPage() {
 
     try {
       const config = await loadAppConfig();
+      if (!config.apiUrl) {
+        const updated = updateLocalIncidentStatus(id, newStatus);
+        setIncidents(updated);
+        setFeedError(null);
+        return;
+      }
+
       const res = await fetch(`${config.apiUrl}/api/caregiver/status`, {
         method: "POST",
         headers: {
@@ -338,9 +367,20 @@ export default function CaregiverPage() {
                   {authMode === "signup" ? (
                     <>Already have an account? <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signin")}>Sign in</button></>
                   ) : (
-                    <>New to Sentry? <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signup")}>Create an account</button></>
+                    <>New to AskMe? <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signup")}>Create an account</button></>
                   )}
                 </p>
+                {isStandaloneAuth && authMode === "signin" && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="default"
+                    fullWidth
+                    onClick={() => setSession(signInDemoCaregiver())}
+                  >
+                    Try demo caregiver account
+                  </Button>
+                )}
               </form>
             )}
           </div>
