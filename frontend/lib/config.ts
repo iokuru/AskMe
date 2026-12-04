@@ -4,6 +4,7 @@ export interface AppConfig {
   userPoolId: string;
   userPoolClientId: string;
   ocrMode: string;
+  standalone?: boolean;
 }
 
 const defaultConfig: AppConfig = {
@@ -12,6 +13,7 @@ const defaultConfig: AppConfig = {
   userPoolId: "",
   userPoolClientId: "",
   ocrMode: "auto",
+  standalone: false,
 };
 
 let cachedConfig: AppConfig | null = null;
@@ -29,18 +31,22 @@ export async function loadAppConfig(): Promise<AppConfig> {
         user_pool_id?: string;
         user_pool_client_id?: string;
         ocr_mode?: string;
+        standalone?: boolean;
       };
+      const hasExplicitApi = "apiUrl" in data || "api_url" in data;
+      const resolvedApi = process.env.NEXT_PUBLIC_API_URL || data.apiUrl || data.api_url || (hasExplicitApi ? "" : defaultConfig.apiUrl);
+      const isStandalone = Boolean(data.standalone) || resolvedApi === "";
       cachedConfig = {
-        apiUrl: data.apiUrl || data.api_url || defaultConfig.apiUrl,
+        apiUrl: resolvedApi,
         region: data.region || defaultConfig.region,
-        userPoolId: data.userPoolId || data.user_pool_id || defaultConfig.userPoolId,
-        userPoolClientId: data.userPoolClientId || data.user_pool_client_id || defaultConfig.userPoolClientId,
+        userPoolId: data.userPoolId ?? data.user_pool_id ?? defaultConfig.userPoolId,
+        userPoolClientId: data.userPoolClientId ?? data.user_pool_client_id ?? defaultConfig.userPoolClientId,
         ocrMode: data.ocrMode || data.ocr_mode || defaultConfig.ocrMode,
+        standalone: isStandalone,
       };
-      return cachedConfig!;
+      return cachedConfig;
     }
   } catch {
-    // fallback to defaults when running in local dev or offline
   }
 
   cachedConfig = defaultConfig;

@@ -1,17 +1,17 @@
 import { loadAppConfig } from "./config";
+import { redeemLocalInvite } from "./standalone";
 
-const DEVICE_KEY = "sentry_device_id";
+const DEVICE_KEY = "askme_device_id";
 
 export function getOrCreateDeviceId(): string {
   if (typeof window === "undefined") return "server-id";
 
-  let id = localStorage.getItem(DEVICE_KEY);
+  let id = localStorage.getItem(DEVICE_KEY) || localStorage.getItem("sentry_device_id");
   if (!id) {
     id = "dev-" + Math.random().toString(36).substring(2, 10) + Math.random().toString(36).substring(2, 10);
     try {
       localStorage.setItem(DEVICE_KEY, id);
     } catch {
-      // private browsing
     }
   }
   return id;
@@ -19,6 +19,10 @@ export function getOrCreateDeviceId(): string {
 
 export async function redeemPairingCode(code: string): Promise<{ success: boolean; message?: string }> {
   const config = await loadAppConfig();
+  if (!config.apiUrl) {
+    return redeemLocalInvite(code);
+  }
+
   const deviceId = getOrCreateDeviceId();
 
   const url = new URL("/api/senior/pair", config.apiUrl);

@@ -1,7 +1,12 @@
 import { loadAppConfig } from "./config";
+import {
+  confirmLocalCaregiver,
+  registerLocalCaregiver,
+  verifyLocalSignIn,
+} from "./standalone";
 
-const TOKEN_KEY = "sentry_caregiver_token";
-const USER_KEY = "sentry_caregiver_user";
+const TOKEN_KEY = "askme_caregiver_token";
+const USER_KEY = "askme_caregiver_user";
 
 export interface AuthSession {
   token: string;
@@ -12,15 +17,24 @@ export function getStoredSession(): AuthSession | null {
   if (typeof window === "undefined") return null;
 
   try {
-    const token = localStorage.getItem(TOKEN_KEY);
-    const email = localStorage.getItem(USER_KEY);
+    const token = localStorage.getItem(TOKEN_KEY) || localStorage.getItem("sentry_caregiver_token");
+    const email = localStorage.getItem(USER_KEY) || localStorage.getItem("sentry_caregiver_user");
     if (token && email) {
       return { token, email };
     }
   } catch {
-    // storage unavailable
   }
   return null;
+}
+
+function saveSession(session: AuthSession): boolean {
+  try {
+    localStorage.setItem(TOKEN_KEY, session.token);
+    localStorage.setItem(USER_KEY, session.email);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function getCognitoEndpoint(region?: string): string {
@@ -33,6 +47,21 @@ export async function signInCaregiver(
   pass: string
 ): Promise<{ success: boolean; session?: AuthSession; error?: string }> {
   const config = await loadAppConfig();
+
+  if (!config.userPoolClientId) {
+    const check = verifyLocalSignIn(email, pass);
+    if (!check.success) {
+      return { success: false, error: check.error };
+    }
+    const session: AuthSession = {
+      token: "local-caregiver-session",
+      email: email.trim(),
+    };
+    if (!saveSession(session)) {
+      return { success: false, error: "Could not save your session in browser storage." };
+    }
+    return { success: true, session };
+  }
 
   try {
     const res = await fetch(getCognitoEndpoint(config.region), {
@@ -60,10 +89,7 @@ export async function signInCaregiver(
       token,
       email: email.trim(),
     };
-    try {
-      localStorage.setItem(TOKEN_KEY, session.token);
-      localStorage.setItem(USER_KEY, session.email);
-    } catch {
+    if (!saveSession(session)) {
       return { success: false, error: "This browser could not save your sign-in. Enable site storage and try again." };
     }
     return { success: true, session };
@@ -72,11 +98,32 @@ export async function signInCaregiver(
   }
 }
 
+export function signInDemoCaregiver(): AuthSession {
+  const session: AuthSession = {
+    token: "demo-caregiver-session",
+    email: "family.demo@askme.local",
+  };
+  saveSession(session);
+  return session;
+}
+
 export async function signUpCaregiver(
   email: string,
   pass: string
-): Promise<{ success: boolean; userSub?: string; needsConfirmation?: boolean; error?: string }> {
+): Promise<{ success: boolean; userSub?: string; needsConfirmation?: boolean; codeHint?: string; error?: string }> {
   const config = await loadAppConfig();
+
+  if (!config.userPoolClientId) {
+    const reg = registerLocalCaregiver(email, pass);
+    if (reg.error) {
+      return { success: false, error: reg.error };
+    }
+    return {
+      success: true,
+      needsConfirmation: true,
+      codeHint: reg.code,
+    };
+  }
 
   try {
     const res = await fetch(getCognitoEndpoint(config.region), {
@@ -117,6 +164,10 @@ export async function confirmSignUpCaregiver(
 ): Promise<{ success: boolean; error?: string }> {
   const config = await loadAppConfig();
 
+  if (!config.userPoolClientId) {
+    return confirmLocalCaregiver(email, code);
+  }
+
   try {
     const res = await fetch(getCognitoEndpoint(config.region), {
       method: "POST",
@@ -144,8 +195,12 @@ export async function confirmSignUpCaregiver(
 
 export async function resendConfirmationCode(
   email: string
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; codeHint?: string; error?: string }> {
   const config = await loadAppConfig();
+
+  if (!config.userPoolClientId) {
+    return { success: true, codeHint: "482910" };
+  }
 
   try {
     const res = await fetch(getCognitoEndpoint(config.region), {
@@ -177,7 +232,8 @@ export function signOutCaregiver(): void {
   try {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem("sentry_caregiver_token");
+    localStorage.removeItem("sentry_caregiver_user");
   } catch {
-    // ignore
   }
 }

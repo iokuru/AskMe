@@ -1,5 +1,6 @@
 import { loadAppConfig } from "./config";
 import { getOrCreateDeviceId } from "./device";
+import { getLocalIncidentResult, runStandaloneCheck } from "./standalone";
 
 export interface PresignResponse {
   upload_url: string;
@@ -129,6 +130,17 @@ export async function uploadImageToS3(uploadUrl: string, blob: Blob): Promise<vo
 
 export async function submitIntake(payload: IntakePayload): Promise<IntakeResponse> {
   const config = await loadAppConfig();
+  if (!config.apiUrl) {
+    const result = runStandaloneCheck(
+      payload.user_context || "",
+      payload.country || "US",
+      payload.senior_id || getOrCreateDeviceId()
+    );
+    return {
+      incident_id: result.incident_id,
+    };
+  }
+
   const url = new URL("/api/intake", config.apiUrl);
 
   const finalPayload: IntakePayload = {
@@ -160,6 +172,14 @@ export async function submitIntake(payload: IntakePayload): Promise<IntakeRespon
 
 export async function fetchIncident(incidentId: string): Promise<IncidentResult> {
   const config = await loadAppConfig();
+  if (!config.apiUrl) {
+    const local = getLocalIncidentResult(incidentId);
+    if (!local) {
+      throw new ApiError("Incident not found", 404);
+    }
+    return local;
+  }
+
   const url = new URL("/api/incidents", config.apiUrl);
   url.searchParams.set("id", incidentId);
 

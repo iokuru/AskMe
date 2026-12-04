@@ -7,8 +7,8 @@ export interface HistoryEntry {
   summary: string;
 }
 
-const LAST_RESULT_KEY = "sentry_last_result";
-const HISTORY_KEY = "sentry_check_history";
+const LAST_RESULT_KEY = "askme_last_result";
+const HISTORY_KEY = "askme_check_history";
 
 export function saveLastResult(result: IncidentResult): void {
   if (typeof window === "undefined") return;
