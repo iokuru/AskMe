@@ -9,7 +9,7 @@ export function ThemeToggle() {
 
   useEffect(() => {
     setMounted(true);
-    const saved = localStorage.getItem("sentry_theme") as "light" | "dark" | null;
+    const saved = (localStorage.getItem("askme_theme") || localStorage.getItem("sentry_theme")) as "light" | "dark" | null;
     if (saved) {
       setTheme(saved);
       document.documentElement.setAttribute("data-theme", saved);
@@ -26,9 +26,8 @@ export function ThemeToggle() {
     setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
     try {
-      localStorage.setItem("sentry_theme", next);
+      localStorage.setItem("askme_theme", next);
     } catch {
-      // storage unavailable
     }
   };
 
@@ -74,6 +73,8 @@ export function ThemeToggle() {
           border-color: var(--border-light);
           color: var(--text-main);
         }
+
+        .theme-toggle-btn:focus-visible {
           color: var(--text-main);
           border-color: var(--border-focus);
         }

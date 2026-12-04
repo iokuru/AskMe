@@ -38,15 +38,33 @@
   --color-accent-subtle: #fef3c7;
   --color-accent-border: #f59e0b;
   --color-accent-gold: #b45309;
+  --warning-bg: #fffbeb;
+  --warning-border: #d97706;
+  --warning-icon-bg: #fef3c7;
+  --warning-icon-ink: #78350f;
+  --warning-title: #78350f;
 
   --color-danger: #7f1d1d;
   --color-danger-subtle: #fee2e2;
   --color-danger-border: #ef4444;
+  --danger-bg: #fef2f2;
+  --danger-title: #7f1d1d;
 
   --color-safe: #14532d;
   --color-safe-subtle: #dcfce7;
   --color-safe-border: #10b981;
   --color-safe-glow: rgba(16, 185, 129, 0.25);
+  --safe-bg: #f0fdf4;
+  --safe-border: #15803d;
+  --safe-icon-bg: #dcfce7;
+  --safe-icon-ink: #14532d;
+  --safe-title: #14532d;
+
+  --button-disabled-bg: #e2e6de;
+  --button-disabled-border: #cbd0c5;
+  --button-disabled-text: #3f4742;
+  --surface-translucent: rgba(255, 255, 255, 0.9);
+  --panel-bg: #ffffff;
 
   --border-light: #d8dcd4;
   --border-medium: #b9c0b3;
@@ -102,15 +120,33 @@
   --color-accent-subtle: rgba(245, 158, 11, 0.12);
   --color-accent-border: #f59e0b;
   --color-accent-gold: #fbbf24;
+  --warning-bg: rgba(245, 158, 11, 0.12);
+  --warning-border: rgba(245, 158, 11, 0.45);
+  --warning-icon-bg: rgba(245, 158, 11, 0.2);
+  --warning-icon-ink: #fde68a;
+  --warning-title: #fde68a;
 
   --color-danger: #fca5a5;
   --color-danger-subtle: rgba(239, 68, 68, 0.14);
   --color-danger-border: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-title: #fecaca;
 
   --color-safe: #6ee7b7;
   --color-safe-subtle: rgba(16, 185, 129, 0.14);
   --color-safe-border: #10b981;
   --color-safe-glow: rgba(16, 185, 129, 0.35);
+  --safe-bg: rgba(16, 185, 129, 0.12);
+  --safe-border: rgba(16, 185, 129, 0.45);
+  --safe-icon-bg: rgba(16, 185, 129, 0.2);
+  --safe-icon-ink: #a7f3d0;
+  --safe-title: #a7f3d0;
+
+  --button-disabled-bg: #242821;
+  --button-disabled-border: #383d33;
+  --button-disabled-text: #a8b2ac;
+  --surface-translucent: rgba(27, 30, 26, 0.88);
+  --panel-bg: #1b1e1a;
 
   --border-light: #343831;
   --border-medium: #4a5044;

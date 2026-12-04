@@ -12,7 +12,7 @@ export function HoldOffCard({ advice }: HoldOffCardProps) {
         <span className="hold-icon" aria-hidden="true">
           <Hand size={24} strokeWidth={2.4} />
         </span>
-        <h2 className="hold-title">1. Hold off on this right now</h2>
+        <h2 className="hold-title">Hold off on this right now</h2>
       </div>
 
       <div className="hold-body">

@@ -18,6 +18,14 @@ const defaultHotlines: Record<string, { name: string; phone: string; numberLabel
   NZ: { name: "New Zealand NetSafe", phone: "+64508638723", numberLabel: "0508 638 723", url: "https://www.netsafe.org.nz" },
 };
 
+function extractHostname(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}
+
 export function HotlineButton({
   country,
   hotlineName,
@@ -35,7 +43,7 @@ export function HotlineButton({
   return (
     <div className="hotline-card">
       <div className="hotline-header">
-        <h2 className="hotline-title">3. Official fraud hotline</h2>
+        <h2 className="hotline-title">Official fraud hotline</h2>
         <p className="hotline-desc">
           Contact official fraud specialists in your country to report or verify this incident.
         </p>
@@ -66,7 +74,7 @@ export function HotlineButton({
             className="hotline-web-link"
             aria-label={`Visit official reporting website for ${displayName}`}
           >
-            <span>Official reporting site ({new URL(webUrl).hostname})</span>
+            <span>Official reporting site ({extractHostname(webUrl)})</span>
             <ExternalLink size={16} aria-hidden="true" />
           </a>
         )}

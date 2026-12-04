@@ -12,7 +12,7 @@ export function AlternativeCard({ action }: AlternativeCardProps) {
         <span className="alternative-icon" aria-hidden="true">
           <CheckCircle2 size={24} strokeWidth={2.4} />
         </span>
-        <h2 className="alternative-title">2. A safe alternative action</h2>
+        <h2 className="alternative-title">A safe alternative action</h2>
       </div>
 
       <div className="alternative-body">

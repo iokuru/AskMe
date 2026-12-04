@@ -82,15 +82,15 @@ export function Button({
 
         .btn-primary {
           background-color: var(--color-primary);
-          color: #ffffff;
+          color: var(--button-on-primary);
           border-color: var(--color-primary);
-          box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
+          box-shadow: 0 2px 10px var(--color-primary-glow);
         }
 
         .btn-primary:hover:not(:disabled) {
           background-color: var(--color-primary-hover);
           border-color: var(--color-primary-hover);
-          box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+          box-shadow: 0 4px 16px var(--color-primary-glow);
         }
 
         .btn-primary:disabled {

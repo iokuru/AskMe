@@ -69,7 +69,7 @@ export function ContextNote({ value, onChange, disabled = false, mode = "paste" 
           outline: none;
           border-color: var(--color-primary);
           background: var(--surface-raised);
-          box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+          box-shadow: 0 0 0 3px var(--color-primary-glow);
         }
 
         .context-textarea:disabled {

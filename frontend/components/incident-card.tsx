@@ -106,7 +106,7 @@ export function IncidentCard({
             <div className="incident-signals">
               {incident.signals.map((sig) => (
                 <span key={sig} className="signal-tag">
-                  #{sig}
+                  {sig}
                 </span>
               ))}
             </div>
