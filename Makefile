@@ -1,27 +1,12 @@
-.PHONY: all build build-lambdas test cases dev plan apply destroy seed clean check smoke smoke-live telegram-hook deploy costguard preflight go-live status teardown
+.PHONY: all build test cases dev seed clean check smoke
 
 all: build test
 
 cases:
 	go test -v ./internal/risk -run TestExecuteCaseSuite
 
-preflight:
-	go run ./cmd/preflight
-
-go-live:
-	go run ./cmd/golive
-
-status:
-	go run ./cmd/status
-
-teardown:
-	go run ./cmd/teardown
-
 build:
-	go run ./cmd/build -frontend
-
-build-lambdas:
-	go run ./cmd/build
+	cd frontend && npm run build
 
 test:
 	go test ./...
@@ -30,33 +15,11 @@ test:
 dev:
 	go run ./cmd/devserver
 
-deploy:
-	go run ./cmd/costguard
-	go run ./cmd/deploy
-
-costguard:
-	go run ./cmd/costguard
-
-telegram-hook:
-	go run ./cmd/telegram_set_webhook
-
-plan:
-	terraform -chdir=infra plan
-
-apply:
-	terraform -chdir=infra apply -auto-approve
-
-destroy:
-	terraform -chdir=infra destroy -auto-approve
-
 seed:
 	go run ./cmd/seed
 
 smoke:
 	go run ./cmd/smoke
-
-smoke-live:
-	go run ./cmd/smoke -live
 
 check:
 	gofmt -s -w .
@@ -65,3 +28,44 @@ check:
 
 clean:
 	go run ./cmd/build -clean
+
+# Optional AWS serverless deployment targets (disabled by default to avoid AWS charges).
+# To deploy to AWS, uncomment infra/main.tf, infra/outputs.tf, cmd/deploy/main.go,
+# cmd/golive/main.go, and the targets below (see DEPLOY.md for step-by-step setup).
+#
+# preflight:
+# 	go run ./cmd/preflight
+#
+# go-live:
+# 	go run ./cmd/golive
+#
+# status:
+# 	go run ./cmd/status
+#
+# teardown:
+# 	go run ./cmd/teardown
+#
+# build-lambdas:
+# 	go run ./cmd/build
+#
+# deploy:
+# 	go run ./cmd/costguard
+# 	go run ./cmd/deploy
+#
+# costguard:
+# 	go run ./cmd/costguard
+#
+# telegram-hook:
+# 	go run ./cmd/telegram_set_webhook
+#
+# plan:
+# 	terraform -chdir=infra plan
+#
+# apply:
+# 	terraform -chdir=infra apply -auto-approve
+#
+# destroy:
+# 	terraform -chdir=infra destroy -auto-approve
+#
+# smoke-live:
+# 	go run ./cmd/smoke -live

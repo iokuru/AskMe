@@ -1,15 +1,15 @@
 {
   "aws_profile": "default",
   "aws_region": "us-east-1",
-  "project_name": "sentry",
+  "project_name": "askme",
   "environment": "prod",
   "caregiver_email": "caregiver@example.com",
   "budget_alert_email": "billing@example.com",
   "telegram_bot_token": "",
   "telegram_chat_id": "",
-  "use_comprehend": "auto",
-  "ocr_mode": "auto",
+  "use_comprehend": "off",
+  "ocr_mode": "browser",
   "frontend_host": "netlify",
-  "netlify_site_name": "sentry-security-example",
-  "allowed_origin": "https://sentry-security-example.netlify.app"
+  "netlify_site_name": "askme-demo-example",
+  "allowed_origin": "https://askme-demo-example.netlify.app"
 }
