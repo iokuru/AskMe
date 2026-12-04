@@ -42,8 +42,9 @@ If you want to deploy AskMe to your own AWS account (API Gateway HTTP API, ARM64
 1. **Uncomment Terraform infrastructure**:
    - Open `infra/main.tf` and uncomment the `locals` and `module` blocks (`storage`, `data`, `auth`, `notify`, `api`).
    - Open `infra/outputs.tf` and uncomment the output blocks.
-2. **Uncomment Makefile / PowerShell AWS targets**:
+2. **Uncomment AWS CLI & Go deployment workflows**:
    - In `Makefile` (or `scripts/dev.ps1` on Windows), uncomment `preflight`, `go-live`, `status`, `teardown`, `build-lambdas`, `deploy`, `costguard`, `telegram-hook`, `plan`, `apply`, `destroy`, and `smoke-live`.
+   - In `cmd/deploy/main.go` (or `cmd/golive/main.go` for one-command provisioning), uncomment the full AWS deployment block at the bottom of the file and invoke it from `main()`.
 3. **Configure environment inputs**:
    ```bash
    cp inputs.example.json inputs.local.json
