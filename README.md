@@ -7,7 +7,7 @@ AskMe is an open-source, privacy-first message triage tool built for older adult
 3. **A safe alternative action**: Direct official channels to confirm the request independently.
 4. **Official national fraud hotline**: One-tap phone dialer and verified government reporting link (US FTC, UK Action Fraud, India 1930, Australia Scamwatch, Canada CAFC, NZ NetSafe).
 
-Live app: [sentry-security-krisnakk.netlify.app](https://sentry-security-krisnakk.netlify.app)
+Live app: [aaskme.netlify.app](https://aaskme.netlify.app)
 
 ## How It Works
 
