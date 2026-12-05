@@ -204,7 +204,7 @@ export default function HomePage() {
         :global(.landing-footer a) { display:flex; align-items:center; gap:6px; color:var(--text-muted); text-decoration:none; }
         :global(.landing-footer a:hover) { color:var(--color-primary); }
         @media(max-width:1050px) { .landing-hero { grid-template-columns:minmax(0,1fr); gap:26px; } .hero-art { width:100%; max-width:640px; margin:0 auto; padding-left:0; border-left:0; border-top:1px solid var(--border-light); padding-top:24px; } }
-        @media(max-width:800px) { .entry-gallery { grid-template-columns:1fr; } .entry-card { grid-template-columns:36px minmax(100px,.7fr) 1.4fr; grid-template-rows:auto auto; align-items:center; gap:5px 12px; } .entry-head { grid-row:1 / 3; align-self:start; } .entry-preview { grid-row:1 / 3; grid-column:2; height:95px; } .entry-copy { grid-column:3; } .how-panel { grid-template-columns:1fr; gap:18px; } .how-copy h2 br { display:none; } }
+        @media(max-width:800px) { .entry-gallery { grid-template-columns:1fr; } .entry-card { grid-template-columns:36px minmax(100px,.7fr) 1.4fr; grid-template-rows:auto auto; align-items:center; gap:5px 12px; } .entry-head { grid-row:1 / 3; align-self:start; } .entry-head > span:not(.entry-icon) { display:none; } .entry-preview { grid-row:1 / 3; grid-column:2; height:95px; } .entry-copy { grid-column:3; } .how-panel { grid-template-columns:1fr; gap:18px; } .how-copy h2 br { display:none; } }
         @media(max-width:680px) {
           .landing-hero { grid-template-columns:1fr; padding:6px 0 28px; gap:20px; }
           .hero-art { min-height:0; padding:16px 0 8px; }

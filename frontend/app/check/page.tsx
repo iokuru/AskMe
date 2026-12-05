@@ -662,7 +662,7 @@ export default function SeniorPage() {
         }
 
         @media (max-width: 900px) { .mode-gallery { gap:11px; }.mode-card { padding:12px; }.mode-card-copy { font-size:12px; } }
-        @media (max-width: 800px) { .workbench { gap:27px; }.page-intro { align-items:flex-start; flex-direction:column; }.region-control { width:100%; grid-template-columns:1fr auto; align-items:center; }.mode-gallery { grid-template-columns:1fr; }.mode-card { grid-template-columns:35px minmax(100px,.7fr) 1.4fr; grid-template-rows:auto auto; align-items:center; gap:5px 12px; }.mode-card-head { grid-row:1 / 3; align-self:start; }.mode-preview { grid-row:1 / 3; grid-column:2; height:88px; }.mode-card-title,.mode-card-copy { grid-column:3; }.mode-card-title { align-self:end; }.mode-card-copy { align-self:start; }.active-workspace-heading { align-items:flex-start; }.workspace-body { padding:15px; }.privacy-line { flex-wrap:wrap; font-size:12px; } }
+        @media (max-width: 800px) { .workbench { gap:27px; }.page-intro { align-items:flex-start; flex-direction:column; }.region-control { width:100%; grid-template-columns:1fr auto; align-items:center; }.mode-gallery { grid-template-columns:1fr; }.mode-card { grid-template-columns:35px minmax(100px,.7fr) 1.4fr; grid-template-rows:auto auto; align-items:center; gap:5px 12px; }.mode-card-head { grid-row:1 / 3; align-self:start; }.mode-index { display:none; }.mode-preview { grid-row:1 / 3; grid-column:2; height:88px; }.mode-card-title,.mode-card-copy { grid-column:3; }.mode-card-title { align-self:end; }.mode-card-copy { align-self:start; }.active-workspace-heading { align-items:flex-start; }.workspace-body { padding:15px; }.privacy-line { flex-wrap:wrap; font-size:12px; } }
       `}</style>
     </Shell>
   );
