@@ -34,35 +34,48 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="hero-art" aria-label="Example SMS and how AskMe explains it">
-            <div className="hero-example-card">
-              <div className="example-head">
-                <div className="example-sender">
-                  <strong>+91 98109 •••82</strong>
-                  <span>Today, 11:42 am</span>
-                </div>
-                <span className="example-channel">SMS</span>
+          <div className="hero-art" aria-label="Example greedy cashback SMS and what to notice">
+            <div className="sms-quote">
+              <div className="sms-meta">
+                <strong>+91 98109 •••82</strong>
+                <span>SMS · Today, 11:42 am</span>
               </div>
+              <p className="sms-copy">
+                Congratulations! You received <mark>Rs 4,500 cashback</mark> on PhonePe. Tap{" "}
+                <mark>bit.ly/pp-reward9</mark> within <mark>10 minutes</mark> and enter your{" "}
+                <mark>4-digit UPI PIN</mark> to credit amount to your bank.
+              </p>
+            </div>
 
-              <div className="example-chat">
-                <div className="sms-msg">
-                  <p>
-                    Congratulations! You received Rs 4,500 cashback on PhonePe. Tap{" "}
-                    <span className="sms-link">bit.ly/pp-reward9</span> and enter your 4-digit UPI PIN within 10 minutes to credit amount to your bank.
-                  </p>
-                </div>
-              </div>
-
-              <div className="example-verdict">
-                <p className="verdict-heading">Hold on: never enter a UPI PIN to receive money</p>
-                <p className="verdict-copy">
-                  Cashback never arrives through an unknown link or a PIN prompt. Open your PhonePe app directly to check rewards.
-                </p>
-                <Link href="/check?example=upi-cashback" className="demo-check-link">
-                  <span>Check this example</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
+            <div className="traps-block">
+              <p className="traps-title">What gives this away</p>
+              <ol className="traps-list">
+                <li>
+                  <span>1</span>
+                  <div>
+                    <strong>Free cashback urgency</strong>
+                    <p>Claims Rs 4,500 expires in 10 minutes so you tap before thinking.</p>
+                  </div>
+                </li>
+                <li>
+                  <span>2</span>
+                  <div>
+                    <strong>Shortened link</strong>
+                    <p>bit.ly/pp-reward9 hides the real website behind a short URL.</p>
+                  </div>
+                </li>
+                <li>
+                  <span>3</span>
+                  <div>
+                    <strong>Asks for UPI PIN</strong>
+                    <p>You only enter a UPI PIN to pay money out, never to receive cashback.</p>
+                  </div>
+                </li>
+              </ol>
+              <Link href="/check?example=upi-cashback" className="demo-check-link">
+                <span>See full check on this message</span>
+                <ArrowRight size={14} />
+              </Link>
             </div>
           </div>
         </section>
@@ -115,21 +128,23 @@ export default function HomePage() {
         .hero-trust { display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:20px; color:var(--text-muted); font-size:13px; font-weight:520; }
         .trust-item { display:inline-flex; align-items:center; gap:8px; max-width:100%; }
         .trust-check { display:grid; place-items:center; width:18px; height:18px; flex:none; border-radius:50%; color:#ffffff; background:#5d8c27; }
-        .hero-art { position:relative; min-height:0; padding:4px 0 4px 28px; border-left:1px solid var(--border-light); }
-        .hero-example-card { width:100%; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--gallery-card); overflow:hidden; }
-        .example-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 16px; border-bottom:1px solid var(--border-light); }
-        .example-sender { display:flex; flex-direction:column; gap:2px; min-width:0; }
-        .example-sender strong { font-size:13.5px; font-weight:600; color:var(--text-main); }
-        .example-sender span { font-size:11.5px; color:var(--text-muted); }
-        .example-channel { font-size:11.5px; color:var(--text-muted); }
-        .example-chat { padding:16px; border-bottom:1px solid var(--border-light); background:var(--bg-page); }
-        .sms-msg { padding:12px 14px; border:1px solid var(--border-light); border-radius:12px 12px 12px 3px; background:var(--bg-muted); }
-        .sms-msg p { margin:0; font-size:13.5px; line-height:1.55; color:var(--text-main); overflow-wrap:anywhere; }
-        .sms-link { text-decoration:underline; text-underline-offset:3px; color:var(--color-primary); font-weight:550; }
-        .example-verdict { padding:15px 16px 14px; border-left:3px solid var(--color-danger-border); background:var(--gallery-card); }
-        .verdict-heading { margin:0 0 5px; font-size:13.5px; font-weight:650; color:var(--text-main); }
-        .verdict-copy { margin:0 0 11px; font-size:13px; line-height:1.5; color:var(--text-muted); }
-        :global(.demo-check-link) { display:inline-flex; align-items:center; gap:6px; color:var(--color-primary); font-size:13px; font-weight:600; text-decoration:none; }
+        .hero-art { position:relative; min-height:0; padding:4px 0 4px 28px; border-left:1px solid var(--border-light); display:grid; gap:18px; }
+        .sms-quote { padding:16px 18px; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--bg-muted); }
+        .sms-meta { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border-light); }
+        .sms-meta strong { font-size:13px; font-weight:600; color:var(--text-main); }
+        .sms-meta span { font-size:12px; color:var(--text-muted); }
+        .sms-copy { margin:0; font-size:14px; line-height:1.6; color:var(--text-main); overflow-wrap:anywhere; }
+        .sms-copy mark { padding:1px 4px; border-radius:3px; background:#fef08a; color:#181b15; font-weight:550; }
+        :global([data-theme="dark"]) .sms-copy mark { background:rgba(245, 158, 11, 0.24); color:#fde68a; }
+        .traps-block { padding:0 2px; }
+        .traps-title { margin:0 0 4px; font-size:13px; font-weight:650; color:var(--text-main); }
+        .traps-list { list-style:none; margin:0; padding:0; display:grid; }
+        .traps-list li { display:grid; grid-template-columns:22px 1fr; gap:10px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--border-light); }
+        .traps-list li:last-child { border-bottom:0; }
+        .traps-list li > span { color:var(--color-primary); font-size:12px; font-weight:650; }
+        .traps-list strong { display:block; font-size:13px; font-weight:600; color:var(--text-main); }
+        .traps-list p { margin:2px 0 0; font-size:12.5px; line-height:1.45; color:var(--text-muted); }
+        :global(.demo-check-link) { display:inline-flex; align-items:center; gap:6px; margin-top:8px; color:var(--color-primary); font-size:13px; font-weight:600; text-decoration:none; }
         :global(.demo-check-link:hover) { text-decoration:underline; }
         .landing-gallery { padding:38px 0 45px; border-bottom:1px solid var(--border-light); }
         .gallery-heading { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:20px; }
