@@ -251,8 +251,8 @@ function getOutputCopy(category: string, severity: "HIGH" | "MEDIUM" | "LOW", is
             headline: "Hang up on threats and do not transfer money.",
             what_this_is: "Government and law enforcement agencies never demand instant payment or threaten video call arrest. Real officers do not act this way.",
             what_to_do_next: "1. Disconnect any active call immediately.\n2. Do not send wire transfers, UPI, or crypto.\n3. Contact your local police or official agency directly.",
-            hold_off: "Do not transfer money or disclose your tax identification number under threat of arrest.",
-            safe_alternative: "Contact the official national tax agency directly through their verified government website.",
+            hold_off: "Do not transfer money, share Aadhaar or tax IDs, or stay on video calls under threat of arrest.",
+            safe_alternative: "Disconnect the call and verify independently through your local police station or official government portal.",
           };
     default:
       return isMed
