@@ -34,49 +34,36 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="hero-art" aria-label="Sample suspicious SMS inspection">
-            <div className="art-topline">
-              <span className="art-caption">SAMPLE CHECK</span>
-              <span className="art-time">SMS · 11:42</span>
-            </div>
+          <div className="hero-art" aria-label="Example SMS and how AskMe explains it">
             <div className="message-window">
               <div className="window-header">
-                <span className="window-avatar" aria-hidden="true">
-                  <MessageSquareText size={16} />
-                </span>
-                <div className="window-meta">
-                  <div className="window-title-row">
-                    <strong>India Post</strong>
-                    <span className="sample-badge">Example</span>
-                  </div>
-                  <small>VM-INDPST · Unknown sender</small>
+                <div className="sender-row">
+                  <strong>+91 98109 •••82</strong>
+                  <span>Today, 11:42 am</span>
                 </div>
+                <span className="sender-channel">SMS</span>
               </div>
-              <div className="message-excerpt" aria-label="Sample suspicious parcel SMS">
+
+              <div className="sms-body">
                 <p>
-                  India Post: Your parcel is on hold due to incomplete address and unpaid{" "}
-                  <span className="excerpt-flag">Rs 25</span> redelivery fee. Update address at{" "}
-                  <span className="excerpt-flag">bit.ly/indpost-pkg</span> within{" "}
-                  <span className="excerpt-flag">12 hours</span>.
+                  India Post: Your parcel is on hold due to incomplete address and unpaid Rs 25 redelivery fee. Update details at{" "}
+                  <span className="sms-url">bit.ly/indpost-pkg</span> within 12 hours.
                 </p>
               </div>
-              <div className="verdict-rows">
-                <div className="verdict-row">
-                  <span className="verdict-kicker verdict-warn">FLAGGED</span>
-                  <span className="verdict-text">Shortened payment link and urgent fee demand</span>
-                </div>
-                <div className="verdict-row">
-                  <span className="verdict-kicker verdict-safe">NEXT STEP</span>
-                  <span className="verdict-text">Track directly on indiapost.gov.in instead</span>
-                </div>
+
+              <div className="askme-note">
+                <p className="note-title">What AskMe tells you</p>
+                <p className="note-copy">
+                  Do not pay small fees through unfamiliar text links. Check your tracking number directly on the official India Post website instead.
+                </p>
               </div>
-            </div>
-            <div className="art-index">
-              <Link href="/check?example=package-fee" className="demo-check-link">
-                <span>Check this example</span>
-                <ArrowRight size={13} />
-              </Link>
-              <span>India · 1930</span>
+
+              <div className="window-footer">
+                <Link href="/check?example=package-fee" className="demo-check-link">
+                  <span>See how this check looks</span>
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
             </div>
           </div>
         </section>
@@ -129,32 +116,22 @@ export default function HomePage() {
         .hero-trust { display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:20px; color:var(--text-muted); font-size:13px; font-weight:520; }
         .trust-item { display:inline-flex; align-items:center; gap:8px; max-width:100%; }
         .trust-check { display:grid; place-items:center; width:18px; height:18px; flex:none; border-radius:50%; color:#ffffff; background:#5d8c27; }
-        .hero-art { position:relative; min-height:0; padding:8px 0 8px 28px; border-left:1px solid var(--border-light); }
-        .art-topline { display:flex; justify-content:space-between; align-items:center; color:var(--text-muted); font:600 10px var(--font-mono); letter-spacing:.12em; }
-        .art-caption { color:var(--text-muted); }
-        .art-time { color:var(--text-muted); font-weight:500; letter-spacing:.06em; }
-        .message-window { width:100%; margin:12px 0 0; padding:16px; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--gallery-card); }
-        .window-header { display:flex; align-items:center; gap:10px; padding:0 0 13px; border-bottom:1px solid var(--border-light); }
-        .window-meta { display:grid; gap:2px; min-width:0; }
-        .window-title-row { display:flex; align-items:center; gap:8px; }
-        .window-header strong { font-size:13px; font-weight:620; color:var(--text-main); }
-        .sample-badge { display:inline-block; padding:1px 6px; border-radius:4px; background:var(--bg-muted); border:1px solid var(--border-medium); color:var(--text-muted); font:600 9px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; }
-        .window-header small { color:var(--text-muted); font:11px var(--font-mono); }
-        .window-avatar { display:grid; place-items:center; width:31px; height:31px; flex:none; border:1px solid var(--border-light); border-radius:var(--radius-sm); background:var(--bg-muted); color:var(--color-primary); }
-        .message-excerpt { margin-top:14px; padding:14px; border:1px solid var(--border-light); border-radius:var(--radius-sm); background:var(--bg-muted); }
-        .message-excerpt p { margin:0; color:var(--text-main); font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
-        .excerpt-flag { color:var(--color-primary); font:600 12.5px var(--font-mono); border-bottom:1px dashed var(--color-primary); }
-        .verdict-rows { display:grid; margin-top:14px; border-top:1px solid var(--border-light); }
-        .verdict-row { display:grid; grid-template-columns:76px 1fr; align-items:baseline; gap:10px; padding:10px 0 2px; border-bottom:1px solid var(--border-light); }
-        .verdict-row:last-child { border-bottom:0; padding-bottom:0; }
-        .verdict-kicker { font:600 10px var(--font-mono); letter-spacing:.08em; }
-        .verdict-warn { color:var(--danger-title); }
-        .verdict-safe { color:var(--color-primary); }
-        .verdict-text { color:var(--text-muted); font-size:12px; line-height:1.4; }
-        .art-index { display:flex; justify-content:space-between; align-items:center; margin-top:12px; color:var(--text-muted); font:11px var(--font-mono); }
-        :global(.demo-check-link) { display:inline-flex; align-items:center; gap:6px; color:var(--color-primary); font:600 12px var(--font-sans); text-decoration:none; }
+        .hero-art { position:relative; min-height:0; padding:4px 0 4px 28px; border-left:1px solid var(--border-light); }
+        .message-window { width:100%; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--bg-card); overflow:hidden; }
+        .window-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border-light); }
+        .sender-row { display:flex; flex-direction:column; gap:2px; min-width:0; }
+        .sender-row strong { font-size:14px; font-weight:600; color:var(--text-main); }
+        .sender-row span { font-size:12px; color:var(--text-muted); }
+        .sender-channel { font-size:12px; color:var(--text-muted); }
+        .sms-body { padding:18px; background:var(--bg-muted); border-bottom:1px solid var(--border-light); }
+        .sms-body p { margin:0; font-size:14px; line-height:1.58; color:var(--text-main); overflow-wrap:anywhere; }
+        .sms-url { text-decoration:underline; text-underline-offset:3px; color:var(--text-main); }
+        .askme-note { padding:16px 18px; }
+        .note-title { margin:0 0 6px; font-size:13px; font-weight:650; color:var(--text-main); }
+        .note-copy { margin:0; font-size:13.5px; line-height:1.55; color:var(--text-muted); }
+        .window-footer { padding:12px 18px; border-top:1px solid var(--border-light); background:var(--bg-card); }
+        :global(.demo-check-link) { display:inline-flex; align-items:center; gap:6px; color:var(--color-primary); font-size:13px; font-weight:600; text-decoration:none; }
         :global(.demo-check-link:hover) { text-decoration:underline; }
-        .art-index > span { color:var(--text-muted); }
         .landing-gallery { padding:38px 0 45px; border-bottom:1px solid var(--border-light); }
         .gallery-heading { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:20px; }
         .section-kicker { color:var(--text-muted); font:10px var(--font-mono); font-weight:600; letter-spacing:.12em; }
