@@ -70,9 +70,9 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
         :global(.rail-help-link:hover) { text-decoration:underline; }
         .app-main-column { min-width:0; }
         .app-topbar { position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; min-height:60px; padding:0 clamp(20px,3vw,48px); border-bottom:1px solid var(--border-light); background:var(--bg-page); }
-        .topbar-title { color:var(--text-main); font-size:15px; font-weight:600; }
+        .topbar-title { color:var(--text-main); font-size:15px; font-weight:600; white-space:nowrap; }
         .topbar-controls { display:flex; align-items:center; justify-content:flex-end; min-width:60px; min-height:60px; gap:8px; }
-        :global(.topbar-portal-link) { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border-radius:var(--radius-md); background:var(--bg-muted); border:1px solid var(--border-light); color:var(--text-main)!important; font-size:13px; font-weight:600; text-decoration:none; transition:background 140ms ease,border-color 140ms ease; }
+        :global(.topbar-portal-link) { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border-radius:var(--radius-md); background:var(--bg-muted); border:1px solid var(--border-light); color:var(--text-main)!important; font-size:13px; font-weight:600; text-decoration:none; white-space:nowrap; transition:background 140ms ease,border-color 140ms ease; }
         :global(.topbar-portal-link:hover) { background:var(--surface-raised); border-color:var(--border-medium); }
         .app-main { min-width:0; }
         .shell-container { width:100%; max-width:1500px; margin:0 auto; padding:24px clamp(20px,3.2vw,48px) 64px; }
@@ -90,7 +90,11 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
           .topbar-title { font-size:15px; }
           .shell-container { padding:20px 16px 40px; }
         }
-        @media(max-width:400px) { :global(.rail-link) { gap:6px; padding:0 8px; font-size:13px; } }
+        @media(max-width:420px) {
+          :global(.rail-link) { gap:6px; padding:0 8px; font-size:13px; }
+          :global(.topbar-portal-link) { padding:0 10px; font-size:12.5px; gap:6px; }
+          .topbar-title { font-size:14px; }
+        }
       `}</style>
     </div>
   );

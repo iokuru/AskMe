@@ -85,8 +85,21 @@ export default function SeniorPage() {
   const [copiedSummary, setCopiedSummary] = useState(false);
 
   useEffect(() => {
-    const detectedCountry = detectBrowserCountry();
-    setSelectedCountry(detectedCountry);
+    let initialCountry = "IN";
+    try {
+      const saved = window.localStorage.getItem("askme_country");
+      if (saved === "IN" || saved === "US" || saved === "UK" || saved === "AU") {
+        initialCountry = saved;
+      } else {
+        const detected = detectBrowserCountry();
+        if (detected === "UK" || detected === "AU") {
+          initialCountry = detected;
+        }
+      }
+    } catch {
+      initialCountry = "IN";
+    }
+    setSelectedCountry(initialCountry);
     const params = new URLSearchParams(window.location.search);
     const requestedMode = params.get("mode");
     if (requestedMode === "image" || requestedMode === "text" || requestedMode === "practice") {
@@ -98,9 +111,18 @@ export default function SeniorPage() {
       const textToRun = match ? match.message : requestedScenario;
       setPastedMessage(textToRun);
       setInputMode("text");
-      void executeCheck(textToRun, detectedCountry);
+      void executeCheck(textToRun, initialCountry);
     }
   }, []);
+
+  const handleCountryChange = (country: string) => {
+    setSelectedCountry(country);
+    try {
+      window.localStorage.setItem("askme_country", country);
+    } catch {
+      // ignore storage quota errors
+    }
+  };
 
   const handleFileSelect = (file: File) => {
     setErrorMessage(null);
@@ -267,7 +289,7 @@ export default function SeniorPage() {
               </div>
               <div className="region-control">
                 <span>Helpline region</span>
-                <CountryPicker selectedCountry={selectedCountry} onCountryChange={setSelectedCountry} />
+                <CountryPicker selectedCountry={selectedCountry} onCountryChange={handleCountryChange} />
               </div>
             </header>
 
@@ -1101,6 +1123,22 @@ export default function SeniorPage() {
           }
           .share-actions {
             grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 560px) {
+          .tab-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            overflow-x: visible;
+          }
+          .tab-item {
+            justify-content: center;
+            padding: 10px 6px;
+            font-size: 12.5px;
+            gap: 5px;
+            white-space: normal;
+            text-align: center;
           }
         }
       `}</style>

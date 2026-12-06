@@ -58,6 +58,13 @@ export function Button({
           box-shadow: none !important;
         }
 
+        .btn-label {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+        }
+
         .btn-default {
           min-height: 48px;
           padding: 10px 22px;
@@ -84,13 +91,11 @@ export function Button({
           background-color: var(--color-primary);
           color: var(--button-on-primary);
           border-color: var(--color-primary);
-          box-shadow: 0 2px 10px var(--color-primary-glow);
         }
 
         .btn-primary:hover:not(:disabled) {
           background-color: var(--color-primary-hover);
           border-color: var(--color-primary-hover);
-          box-shadow: 0 4px 16px var(--color-primary-glow);
         }
 
         .btn-primary:disabled {
