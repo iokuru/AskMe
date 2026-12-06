@@ -34,6 +34,28 @@ describe("india link and UPI inspector", () => {
     const res = inspectLinkOrHandle("upi://pay?pa=cashback@ybl&am=4500");
     expect(res.kind).toBe("upi");
     expect(res.verdict).toBe("DANGER");
+
+    const tez = inspectLinkOrHandle("tez://upi/pay?pa=reward@okicici&am=2000");
+    expect(tez.kind).toBe("upi");
+    expect(tez.verdict).toBe("DANGER");
+  });
+
+  it("extracts links embedded in full SMS sentences and catches '@' or IP spoofs", () => {
+    const embedded = inspectLinkOrHandle("Tap bit.ly/indpost-pkg within 12 hours");
+    expect(embedded.kind).toBe("url");
+    expect(embedded.verdict).toBe("DANGER");
+
+    const atSpoof = inspectLinkOrHandle("https://www.sbi.co.in@evil-login.com/kyc");
+    expect(atSpoof.kind).toBe("url");
+    expect(atSpoof.verdict).toBe("DANGER");
+
+    const rawIp = inspectLinkOrHandle("http://45.12.88.10/kyc");
+    expect(rawIp.kind).toBe("url");
+    expect(rawIp.verdict).toBe("DANGER");
+
+    const punycode = inspectLinkOrHandle("https://xn--sbi-9ta.com/login");
+    expect(punycode.kind).toBe("url");
+    expect(punycode.verdict).toBe("DANGER");
   });
 
   it("distinguishes 1930 official helpline from personal 10-digit numbers", () => {

@@ -113,11 +113,48 @@ export const OFFICIAL_INDIA_DIRECTORY: DirectoryEntry[] = [
     domain: "rbi.org.in",
     note: "Check whether an investment or loan app is registered, or report illegal schemes.",
   },
+  {
+    id: "consumer-helpline",
+    name: "National Consumer Helpline (NCH)",
+    category: "Government",
+    phone: "1915",
+    website: "https://consumerhelpline.gov.in",
+    domain: "consumerhelpline.gov.in",
+    note: "Report fake e-commerce delivery portals, billing disputes, or misleading services.",
+  },
+  {
+    id: "bescom",
+    name: "BESCOM (Bengaluru Electricity)",
+    category: "Delivery & Utilities",
+    phone: "1912",
+    website: "https://bescom.karnataka.gov.in",
+    domain: "bescom.karnataka.gov.in",
+    note: "Verify electricity bills via official BESCOM portal; never call 10-digit mobile numbers from SMS.",
+  },
+  {
+    id: "epfo",
+    name: "EPFO (Provident Fund)",
+    category: "Government",
+    phone: "1800 118 005",
+    website: "https://www.epfindia.gov.in",
+    domain: "epfindia.gov.in",
+    note: "Check PF balance and KYC status on the official epfindia.gov.in UAN portal only.",
+  },
+  {
+    id: "irctc",
+    name: "IRCTC Railway Support",
+    category: "Delivery & Utilities",
+    phone: "14646",
+    website: "https://www.irctc.co.in",
+    domain: "irctc.co.in",
+    note: "Official ticket refund and complaint support; never share card PINs for refund processing.",
+  },
 ];
 
 const VERIFIED_DOMAINS = [
   "cybercrime.gov.in",
   "sancharsaathi.gov.in",
+  "consumerhelpline.gov.in",
   "npci.org.in",
   "sbi.co.in",
   "onlinesbi.sbi",
@@ -129,6 +166,8 @@ const VERIFIED_DOMAINS = [
   "incometax.gov.in",
   "parivahan.gov.in",
   "indiapost.gov.in",
+  "epfindia.gov.in",
+  "irctc.co.in",
   "rbi.org.in",
   "phonepe.com",
   "paytm.com",
@@ -198,9 +237,28 @@ function matchesVerifiedDomain(hostname: string): string | null {
   return null;
 }
 
+function extractInspectorCandidate(raw: string): string {
+  const apkMatch = raw.match(/\S+\.apk(?:\?\S*)?/i);
+  if (apkMatch) return apkMatch[0];
+
+  const intentMatch = raw.match(/(?:upi|tez|phonepe|paytmmp):\/\/\S+/i);
+  if (intentMatch) return intentMatch[0];
+
+  const urlMatch = raw.match(/https?:\/\/\S+/i);
+  if (urlMatch) return urlMatch[0];
+
+  const domainMatch = raw.match(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?/i);
+  if (domainMatch) return domainMatch[0];
+
+  const upiIdMatch = raw.match(/[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+/);
+  if (upiIdMatch) return upiIdMatch[0];
+
+  return raw;
+}
+
 export function inspectLinkOrHandle(rawInput: string): LinkInspection {
-  const input = rawInput.trim();
-  if (!input) {
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
     return {
       kind: "empty",
       verdict: "CAUTION",
@@ -209,6 +267,8 @@ export function inspectLinkOrHandle(rawInput: string): LinkInspection {
       nextStep: "Try pasting a link like bit.ly/indpost-pkg, KYC_Update.apk, or an official domain.",
     };
   }
+
+  const input = trimmed.includes(" ") ? extractInspectorCandidate(trimmed) : trimmed;
 
   if (/\.apk(\?|$|#|\b)/i.test(input)) {
     return {
@@ -222,11 +282,11 @@ export function inspectLinkOrHandle(rawInput: string): LinkInspection {
     };
   }
 
-  if (/^upi:\/\/pay/i.test(input)) {
+  if (/^(upi|tez|phonepe|paytmmp):\/\/(upi\/)?pay/i.test(input)) {
     let payee = "unknown payee";
     let amount = "";
     try {
-      const normalized = input.replace(/^upi:\/\//i, "https://upi.local/");
+      const normalized = input.replace(/^(upi|tez|phonepe|paytmmp):\/\//i, "https://upi.local/");
       const parsed = new URL(normalized);
       payee = parsed.searchParams.get("pa") || payee;
       const amt = parsed.searchParams.get("am");
@@ -238,8 +298,8 @@ export function inspectLinkOrHandle(rawInput: string): LinkInspection {
     return {
       kind: "upi",
       verdict: "DANGER",
-      headline: `UPI payment request${amount} — sends money OUT`,
-      explanation: `A upi://pay link or QR code only pulls money out of your bank account to "${payee}". You never open a payment link or enter a UPI PIN to receive cashback or refunds.`,
+      headline: `UPI payment request${amount}: sends money OUT`,
+      explanation: `A payment link or QR code only pulls money out of your bank account to "${payee}". You never open a payment link or enter a UPI PIN to receive cashback or refunds.`,
       nextStep: "Cancel the request if you expected to receive money instead of paying.",
       extractedTarget: payee,
     };
@@ -284,7 +344,7 @@ export function inspectLinkOrHandle(rawInput: string): LinkInspection {
       return {
         kind: "phone",
         verdict: "DANGER",
-        headline: "Personal 10-digit mobile number — not an official support line",
+        headline: "Personal 10-digit mobile number (not an official support line)",
         explanation:
           "Electricity boards (BESCOM, MSEDCL), banks, and courier offices do not ask customers to call personal 10-digit mobile numbers to stop shutoffs or update KYC.",
         nextStep: "Look up the official toll-free number in the directory below before calling back.",
@@ -295,16 +355,53 @@ export function inspectLinkOrHandle(rawInput: string): LinkInspection {
 
   let hostname = "";
   let isInsecureHttp = false;
+  let hasEmbeddedAtSpoof = false;
   try {
     const withProto = /^https?:\/\//i.test(input) ? input : `https://${input}`;
     isInsecureHttp = /^http:\/\//i.test(input);
     const parsed = new URL(withProto);
     hostname = parsed.hostname.toLowerCase();
+    hasEmbeddedAtSpoof = Boolean(parsed.username || parsed.password);
   } catch {
     hostname = "";
   }
 
   if (hostname && hostname.includes(".")) {
+    if (hasEmbeddedAtSpoof) {
+      return {
+        kind: "url",
+        verdict: "DANGER",
+        headline: `Deceptive '@' address redirects to ${hostname}`,
+        explanation:
+          "Putting a trusted name before '@' hides the real website that follows '@'. Your browser actually opens the address on the right side.",
+        nextStep: "Do not tap URLs containing '@' symbols. Type the official website manually.",
+        extractedTarget: hostname,
+      };
+    }
+
+    if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname)) {
+      return {
+        kind: "url",
+        verdict: "DANGER",
+        headline: `Raw IP website address (${hostname})`,
+        explanation:
+          "Genuine Indian banks, courier services, and government portals always use official domain names, never raw numeric IP addresses.",
+        nextStep: "Avoid opening direct IP links sent by SMS or WhatsApp.",
+        extractedTarget: hostname,
+      };
+    }
+
+    if (hostname.includes("xn--")) {
+      return {
+        kind: "url",
+        verdict: "DANGER",
+        headline: `Lookalike encoded domain (${hostname})`,
+        explanation:
+          "Domains starting with xn-- use lookalike characters to mimic familiar brand names visually.",
+        nextStep: "Open the verified domain directly from the official directory below.",
+        extractedTarget: hostname,
+      };
+    }
     if (SHORTENER_HOSTS.has(hostname)) {
       return {
         kind: "url",
@@ -351,7 +448,7 @@ export function inspectLinkOrHandle(rawInput: string): LinkInspection {
     return {
       kind: "url",
       verdict: "CAUTION",
-      headline: `Unlisted website (${hostname}) — check carefully`,
+      headline: `Unlisted website (${hostname}): check carefully`,
       explanation:
         "This domain is not in our verified Indian bank/government list. Check for spelling tricks and never enter OTPs or UPI PINs from an SMS link.",
       nextStep: "Search for the official website in the directory below if it claims to be a bank, courier, or power board.",
