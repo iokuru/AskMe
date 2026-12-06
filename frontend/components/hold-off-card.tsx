@@ -15,11 +15,7 @@ export function HoldOffCard({ advice, severity = "HIGH" }: HoldOffCardProps) {
 
   return (
     <div className="hold-card" style={{ borderLeftColor: accent }}>
-      <div className="hold-header">
-        <span className="hold-kicker">IMMEDIATE STEP</span>
-        <h2 className="hold-title">Hold off on this right now</h2>
-      </div>
-
+      <h2 className="hold-title">Hold off on this right now</h2>
       <p className="hold-advice">{advice}</p>
 
       <style jsx>{`
@@ -32,18 +28,6 @@ export function HoldOffCard({ advice, severity = "HIGH" }: HoldOffCardProps) {
           display: flex;
           flex-direction: column;
           gap: 8px;
-        }
-
-        .hold-header {
-          display: flex;
-          flex-direction: column;
-          gap: 3px;
-        }
-
-        .hold-kicker {
-          font: 600 10px var(--font-mono);
-          letter-spacing: 0.1em;
-          color: var(--text-muted);
         }
 
         .hold-title {

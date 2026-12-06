@@ -7,11 +7,7 @@ export interface AlternativeCardProps {
 export function AlternativeCard({ action }: AlternativeCardProps) {
   return (
     <div className="alternative-card">
-      <div className="alternative-header">
-        <span className="alternative-kicker">SAFE WAY TO VERIFY</span>
-        <h2 className="alternative-title">A safe alternative action</h2>
-      </div>
-
+      <h2 className="alternative-title">A safe alternative action</h2>
       <p className="alternative-action">{action}</p>
 
       <style jsx>{`
@@ -24,18 +20,6 @@ export function AlternativeCard({ action }: AlternativeCardProps) {
           display: flex;
           flex-direction: column;
           gap: 8px;
-        }
-
-        .alternative-header {
-          display: flex;
-          flex-direction: column;
-          gap: 3px;
-        }
-
-        .alternative-kicker {
-          font: 600 10px var(--font-mono);
-          letter-spacing: 0.1em;
-          color: var(--text-muted);
         }
 
         .alternative-title {

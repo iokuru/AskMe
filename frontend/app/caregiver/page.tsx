@@ -879,6 +879,16 @@ export default function CaregiverPage() {
             flex-direction: column;
             align-items: stretch;
           }
+          .caregiver-header-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 100%;
+          }
+          .caregiver-header-actions :global(button) {
+            white-space: nowrap;
+            padding-inline: 10px;
+            font-size: 13px;
+          }
           .stats-strip {
             grid-template-columns: 1fr;
           }
@@ -892,6 +902,13 @@ export default function CaregiverPage() {
           .filter-bar {
             flex-direction: column;
             align-items: stretch;
+          }
+          .status-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+          .tab-btn {
+            border-bottom: 1px solid var(--border-light);
           }
           .search-box {
             width: 100%;
