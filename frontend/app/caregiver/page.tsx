@@ -6,7 +6,7 @@ import { Button } from "@/components/button";
 import { InputField } from "@/components/field";
 import { IncidentCard, type IncidentItem } from "@/components/incident-card";
 import { InviteModal } from "@/components/invite-modal";
-import { Plus, LogOut, Search, Image as ImageIcon, Users } from "lucide-react";
+import { Plus, LogOut, Search, Image as ImageIcon } from "lucide-react";
 import {
   getStoredSession,
   signInCaregiver,
@@ -100,15 +100,19 @@ export default function CaregiverPage() {
     };
   }, [session]);
 
-  const openCount = useMemo(() => {
-    return incidents.filter((i) => i.status === "NEW").length;
+  const counts = useMemo(() => {
+    return {
+      open: incidents.filter((i) => i.status === "NEW").length,
+      ack: incidents.filter((i) => i.status === "ACKNOWLEDGED").length,
+      resolved: incidents.filter((i) => i.status === "RESOLVED").length,
+    };
   }, [incidents]);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
-      document.title = openCount > 0 ? `(${openCount}) Caregiver Feed | AskMe` : "Caregiver Feed | AskMe";
+      document.title = counts.open > 0 ? `(${counts.open}) Caregiver Feed | AskMe` : "Caregiver Feed | AskMe";
     }
-  }, [openCount]);
+  }, [counts.open]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -257,139 +261,152 @@ export default function CaregiverPage() {
     <Shell activeSection="caregiver">
       <div className="caregiver-layout">
         {!session ? (
-          <div className="login-card">
-            <div className="login-header">
-              <span className="login-icon-pill" aria-hidden="true">
-                <Users size={24} />
-              </span>
-              <h1 className="login-title">
-                {authMode === "confirm"
-                  ? "Verify your account"
-                  : authMode === "signup"
-                  ? "Create caregiver account"
-                  : "Caregiver portal"}
-              </h1>
-              <p className="login-sub">
-                {authMode === "confirm"
-                  ? "Enter the 6-digit confirmation code sent to your email."
-                  : authMode === "signup"
-                  ? "Sign up to receive alerts and look after your family members."
-                  : "Sign in to monitor alerts and pair with senior devices."}
+          <div className="auth-split">
+            <div className="auth-intro">
+              <p className="page-kicker">FOR FAMILY</p>
+              <h1>Stay in the loop when a suspicious message arrives.</h1>
+              <p className="auth-lede">
+                Link your parents&apos; or relatives&apos; phones with a 6-character code. Review flagged alerts, check screenshots together, and mark incidents resolved.
               </p>
+              <ul className="auth-points">
+                <li>See high-risk alerts for electricity, bank KYC, UPI, or courier scams</li>
+                <li>Generate single-use invite codes without installing an app</li>
+                <li>No phone numbers or bank credentials are stored</li>
+              </ul>
             </div>
 
-            {authMode !== "confirm" && (
-              <div className="auth-tab-bar" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authMode === "signin"}
-                  className={`auth-tab-btn ${authMode === "signin" ? "auth-tab-active" : ""}`}
-                  onClick={() => {
-                    setAuthMode("signin");
-                    setLoginError(null);
-                    setAuthSuccessMsg(null);
-                  }}
-                >
-                  Sign in
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authMode === "signup"}
-                  className={`auth-tab-btn ${authMode === "signup" ? "auth-tab-active" : ""}`}
-                  onClick={() => {
-                    setAuthMode("signup");
-                    setLoginError(null);
-                    setAuthSuccessMsg(null);
-                  }}
-                >
-                  Create account
-                </button>
+            <div className="login-card">
+              <div className="login-header">
+                <h2 className="login-title">
+                  {authMode === "confirm"
+                    ? "Verify your account"
+                    : authMode === "signup"
+                    ? "Create caregiver account"
+                    : "Caregiver sign in"}
+                </h2>
+                <p className="login-sub">
+                  {authMode === "confirm"
+                    ? "Enter the 6-digit verification code."
+                    : authMode === "signup"
+                    ? "Register to create family invite codes and track alerts."
+                    : "Sign in to review alerts and manage linked family devices."}
+                </p>
               </div>
-            )}
 
-            {authSuccessMsg && <p className="auth-success" role="status">{authSuccessMsg}</p>}
-            {loginError && <p className="login-error" role="alert">{loginError}</p>}
-
-            {authMode === "confirm" ? (
-              <form onSubmit={handleConfirmSignUp} className="login-form">
-                <InputField
-                  label="Email address"
-                  type="email"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  disabled
-                />
-                <InputField
-                  label="Verification code"
-                  type="text"
-                  placeholder="Enter 6-digit code"
-                  value={confirmCode}
-                  onChange={(e) => setConfirmCode(e.target.value)}
-                  required
-                />
-                <Button type="submit" variant="primary" size="large" fullWidth loading={isLoggingIn}>
-                  Confirm and sign in
-                </Button>
-                <div className="auth-footer-actions">
-                  <button type="button" className="auth-link-btn" onClick={handleResendCode} disabled={isResending}>
-                    {isResending ? "Resending..." : "Resend code"}
+              {authMode !== "confirm" && (
+                <div className="auth-tab-bar" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMode === "signin"}
+                    className={`auth-tab-btn ${authMode === "signin" ? "auth-tab-active" : ""}`}
+                    onClick={() => {
+                      setAuthMode("signin");
+                      setLoginError(null);
+                      setAuthSuccessMsg(null);
+                    }}
+                  >
+                    Sign in
                   </button>
-                  <span className="auth-dot-sep">·</span>
-                  <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signin")}>
-                    Back to sign in
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMode === "signup"}
+                    className={`auth-tab-btn ${authMode === "signup" ? "auth-tab-active" : ""}`}
+                    onClick={() => {
+                      setAuthMode("signup");
+                      setLoginError(null);
+                      setAuthSuccessMsg(null);
+                    }}
+                  >
+                    Create account
                   </button>
                 </div>
-              </form>
-            ) : (
-              <form onSubmit={authMode === "signup" ? handleSignUp : handleLogin} className="login-form">
-                <InputField
-                  label="Email address"
-                  type="email"
-                  placeholder="caregiver@example.com"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  required
-                />
-                <InputField
-                  label="Password"
-                  type="password"
-                  placeholder={authMode === "signup" ? "Min 8 chars with numbers and symbols" : "Enter your password"}
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  required
-                />
-                <Button type="submit" variant="primary" size="large" fullWidth loading={isLoggingIn}>
-                  {authMode === "signup" ? "Create account" : "Sign in to caregiver feed"}
-                </Button>
-                <p className="auth-toggle-note">
-                  {authMode === "signup" ? (
-                    <>Already have an account? <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signin")}>Sign in</button></>
-                  ) : (
-                    <>New to AskMe? <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signup")}>Create an account</button></>
-                  )}
-                </p>
-                {isStandaloneAuth && authMode === "signin" && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="default"
-                    fullWidth
-                    onClick={() => setSession(signInDemoCaregiver())}
-                  >
-                    Try demo caregiver account
+              )}
+
+              {authSuccessMsg && <p className="auth-success" role="status">{authSuccessMsg}</p>}
+              {loginError && <p className="login-error" role="alert">{loginError}</p>}
+
+              {authMode === "confirm" ? (
+                <form onSubmit={handleConfirmSignUp} className="login-form">
+                  <InputField
+                    label="Email address"
+                    type="email"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    disabled
+                  />
+                  <InputField
+                    label="Verification code"
+                    type="text"
+                    placeholder="Enter 6-digit code"
+                    value={confirmCode}
+                    onChange={(e) => setConfirmCode(e.target.value)}
+                    required
+                  />
+                  <Button type="submit" variant="primary" size="large" fullWidth loading={isLoggingIn}>
+                    Confirm and sign in
                   </Button>
-                )}
-              </form>
-            )}
+                  <div className="auth-footer-actions">
+                    <button type="button" className="auth-link-btn" onClick={handleResendCode} disabled={isResending}>
+                      {isResending ? "Resending..." : "Resend code"}
+                    </button>
+                    <span className="auth-dot-sep">·</span>
+                    <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signin")}>
+                      Back to sign in
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={authMode === "signup" ? handleSignUp : handleLogin} className="login-form">
+                  <InputField
+                    label="Email address"
+                    type="email"
+                    placeholder="family@example.in"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    required
+                  />
+                  <InputField
+                    label="Password"
+                    type="password"
+                    placeholder={authMode === "signup" ? "Min 8 chars with numbers and symbols" : "Enter your password"}
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    required
+                  />
+                  <Button type="submit" variant="primary" size="large" fullWidth loading={isLoggingIn}>
+                    {authMode === "signup" ? "Create account" : "Sign in to caregiver feed"}
+                  </Button>
+                  <p className="auth-toggle-note">
+                    {authMode === "signup" ? (
+                      <>Already have an account? <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signin")}>Sign in</button></>
+                    ) : (
+                      <>New to AskMe? <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signup")}>Create an account</button></>
+                    )}
+                  </p>
+                  {isStandaloneAuth && authMode === "signin" && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="default"
+                      fullWidth
+                      onClick={() => setSession(signInDemoCaregiver())}
+                    >
+                      Try demo caregiver account
+                    </Button>
+                  )}
+                </form>
+              )}
+            </div>
           </div>
         ) : (
           <>
             <header className="caregiver-header">
               <div className="caregiver-header-text">
+                <p className="page-kicker">CAREGIVER FEED</p>
                 <h1 className="caregiver-title">
-                  Caregiver Feed {openCount > 0 ? <span className="open-badge">{openCount} new</span> : null}
+                  Family alerts {counts.open > 0 ? <span className="open-badge">{counts.open} new</span> : null}
                 </h1>
                 <p className="caregiver-subtitle">Signed in as {session.email}</p>
               </div>
@@ -399,12 +416,27 @@ export default function CaregiverPage() {
                   <Plus size={16} aria-hidden="true" />
                   <span>Create invite</span>
                 </Button>
-                <Button variant="ghost" size="default" onClick={handleSignOut}>
+                <Button variant="outline" size="default" onClick={handleSignOut}>
                   <LogOut size={16} aria-hidden="true" />
                   <span>Sign out</span>
                 </Button>
               </div>
             </header>
+
+            <div className="stats-strip">
+              <div className="stat-cell">
+                <span>OPEN ALERTS</span>
+                <strong>{counts.open}</strong>
+              </div>
+              <div className="stat-cell">
+                <span>ACKNOWLEDGED</span>
+                <strong>{counts.ack}</strong>
+              </div>
+              <div className="stat-cell">
+                <span>RESOLVED</span>
+                <strong>{counts.resolved}</strong>
+              </div>
+            </div>
 
             <div className="filter-bar">
               <div className="status-tabs" role="tablist">
@@ -424,10 +456,10 @@ export default function CaregiverPage() {
 
               <div className="search-and-toggles">
                 <div className="search-box">
-                  <Search size={16} className="search-icon" aria-hidden="true" />
+                  <Search size={15} className="search-icon" aria-hidden="true" />
                   <input
                     type="search"
-                    placeholder="Search incidents or signals..."
+                    placeholder="Search alerts or signals..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="search-input"
@@ -441,7 +473,7 @@ export default function CaregiverPage() {
                   onClick={() => setShowThumbnails(!showThumbnails)}
                   aria-label="Toggle screenshot thumbnails"
                 >
-                  <ImageIcon size={16} />
+                  <ImageIcon size={15} />
                   <span>Thumbnails</span>
                 </button>
               </div>
@@ -451,8 +483,8 @@ export default function CaregiverPage() {
             <div className="incidents-feed">
               {filteredIncidents.length === 0 ? (
                 <div className="empty-feed">
-                  <p className="empty-title">No incidents match this filter.</p>
-                  <p className="empty-sub">When your linked family members check suspicious messages, high-risk alerts appear here.</p>
+                  <p className="empty-title">No alerts match this filter.</p>
+                  <p className="empty-sub">When your linked family members check suspicious messages, flagged alerts appear here.</p>
                 </div>
               ) : (
                 filteredIncidents.map((inc) => (
@@ -477,57 +509,82 @@ export default function CaregiverPage() {
         .caregiver-layout {
           display: flex;
           flex-direction: column;
-          gap: 28px;
-          max-width: 900px;
-          margin: 0 auto;
+          gap: 24px;
+          max-width: 1120px;
+          margin: 4px auto 0;
           width: 100%;
+        }
+
+        .page-kicker {
+          margin: 0 0 8px;
+          color: var(--text-muted);
+          font: 600 11px/1 var(--font-mono);
+          letter-spacing: 0.12em;
+        }
+
+        .auth-split {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+          gap: clamp(28px, 5vw, 64px);
+          align-items: start;
+          padding-top: 12px;
+        }
+
+        .auth-intro h1 {
+          margin: 0 0 12px;
+          font-size: clamp(26px, 3.2vw, 38px);
+          line-height: 1.12;
+          letter-spacing: -0.03em;
+          font-weight: 650;
+          color: var(--text-main);
+        }
+
+        .auth-lede {
+          font-size: 15px;
+          line-height: 1.55;
+          color: var(--text-muted);
+          max-width: 480px;
+        }
+
+        .auth-points {
+          margin-top: 22px;
+          list-style: none;
+          border-top: 1px solid var(--border-light);
+        }
+
+        .auth-points li {
+          padding: 12px 0;
+          border-bottom: 1px solid var(--border-light);
+          font-size: 14px;
+          color: var(--text-main);
         }
 
         .login-card {
-          max-width: 440px;
-          margin: 40px auto;
           width: 100%;
-          background-color: var(--bg-card);
+          background-color: var(--gallery-card);
           border: 1px solid var(--border-light);
-          border-radius: var(--radius-xl);
-          padding: 36px 32px;
+          border-radius: var(--radius-md);
+          padding: 26px;
           display: flex;
           flex-direction: column;
-          gap: 24px;
-          box-shadow: var(--shadow-lg);
-          backdrop-filter: blur(12px);
+          gap: 18px;
         }
 
         .login-header {
-          text-align: center;
           display: flex;
           flex-direction: column;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .login-icon-pill {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          width: 48px;
-          height: 48px;
-          border-radius: var(--radius-full);
-          background-color: var(--surface-raised);
-          border: 1px solid var(--border-light);
-          color: var(--color-primary);
-          margin-bottom: 4px;
+          gap: 4px;
         }
 
         .login-title {
-          font-size: 1.65rem;
-          font-weight: 850;
-          letter-spacing: -0.03em;
+          font-size: 20px;
+          font-weight: 640;
+          letter-spacing: -0.02em;
           color: var(--text-main);
         }
 
         .login-sub {
-          font-size: 0.94rem;
+          font-size: 13px;
           color: var(--text-muted);
           line-height: 1.45;
         }
@@ -535,35 +592,31 @@ export default function CaregiverPage() {
         .login-form {
           display: flex;
           flex-direction: column;
-          gap: 16px;
+          gap: 14px;
         }
 
         .login-error {
           color: var(--color-danger);
-          font-size: 0.88rem;
+          font-size: 13px;
           font-weight: 600;
         }
 
         .auth-tab-bar {
           display: grid;
           grid-template-columns: 1fr 1fr;
-          gap: 6px;
-          background: var(--surface-raised);
-          padding: 4px;
-          border-radius: var(--radius-md);
-          border: 1px solid var(--border-light);
+          border-bottom: 1px solid var(--border-light);
         }
 
         .auth-tab-btn {
-          border: none;
+          border: 0;
+          border-bottom: 2px solid transparent;
           background: transparent;
           color: var(--text-muted);
-          padding: 8px 12px;
-          font-size: 0.92rem;
-          font-weight: 600;
-          border-radius: calc(var(--radius-md) - 2px);
+          padding: 10px 12px;
+          font-size: 14px;
+          font-weight: 560;
           cursor: pointer;
-          transition: background 150ms ease, color 150ms ease;
+          transition: color 140ms ease, border-color 140ms ease;
         }
 
         .auth-tab-btn:hover {
@@ -571,18 +624,18 @@ export default function CaregiverPage() {
         }
 
         .auth-tab-active {
-          background: var(--bg-card);
           color: var(--text-main);
-          box-shadow: var(--shadow-sm);
+          border-bottom-color: var(--color-primary);
+          font-weight: 640;
         }
 
         .auth-success {
           background: var(--safe-bg);
           border: 1px solid var(--safe-border);
           color: var(--safe-title);
-          padding: 10px 14px;
-          border-radius: var(--radius-md);
-          font-size: 0.88rem;
+          padding: 10px 12px;
+          border-radius: var(--radius-sm);
+          font-size: 13px;
           line-height: 1.45;
         }
 
@@ -597,8 +650,8 @@ export default function CaregiverPage() {
         .auth-toggle-note {
           text-align: center;
           color: var(--text-muted);
-          font-size: 0.88rem;
-          margin-top: 4px;
+          font-size: 13px;
+          margin-top: 2px;
         }
 
         .auth-link-btn {
@@ -606,14 +659,10 @@ export default function CaregiverPage() {
           border: none;
           color: var(--color-primary);
           font-size: inherit;
-          font-weight: 650;
+          font-weight: 600;
           cursor: pointer;
           padding: 0;
           text-decoration: underline;
-        }
-
-        .auth-link-btn:hover {
-          opacity: 0.85;
         }
 
         .auth-dot-sep {
@@ -622,18 +671,18 @@ export default function CaregiverPage() {
 
         .caregiver-header {
           display: flex;
-          align-items: flex-start;
+          align-items: flex-end;
           justify-content: space-between;
           flex-wrap: wrap;
           gap: 16px;
           border-bottom: 1px solid var(--border-light);
-          padding-bottom: 20px;
+          padding-bottom: 18px;
         }
 
         .caregiver-title {
-          font-size: 1.85rem;
-          font-weight: 850;
-          letter-spacing: -0.03em;
+          font-size: clamp(24px, 3vw, 32px);
+          font-weight: 650;
+          letter-spacing: -0.025em;
           color: var(--text-main);
           display: flex;
           align-items: center;
@@ -641,17 +690,16 @@ export default function CaregiverPage() {
         }
 
         .open-badge {
-          font-size: 0.82rem;
-          font-weight: 750;
+          font: 600 12px var(--font-mono);
           background-color: var(--danger-bg);
           color: var(--danger-title);
-          padding: 3px 10px;
-          border-radius: var(--radius-full);
-          border: 1px solid rgba(239, 68, 68, 0.3);
+          padding: 3px 8px;
+          border-radius: 5px;
+          border: 1px solid var(--color-danger-border);
         }
 
         .caregiver-subtitle {
-          font-size: 0.92rem;
+          font-size: 13px;
           color: var(--text-muted);
           margin-top: 4px;
         }
@@ -662,33 +710,67 @@ export default function CaregiverPage() {
           gap: 10px;
         }
 
+        .stats-strip {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+          background: var(--gallery-card);
+          overflow: hidden;
+        }
+
+        .stat-cell {
+          padding: 14px 18px;
+          border-right: 1px solid var(--border-light);
+          display: grid;
+          gap: 4px;
+        }
+
+        .stat-cell:last-child {
+          border-right: 0;
+        }
+
+        .stat-cell span {
+          font: 600 10px var(--font-mono);
+          letter-spacing: 0.08em;
+          color: var(--text-muted);
+        }
+
+        .stat-cell strong {
+          font: 650 22px var(--font-mono);
+          color: var(--text-main);
+        }
+
         .filter-bar {
           display: flex;
           align-items: center;
           justify-content: space-between;
           flex-wrap: wrap;
-          gap: 16px;
+          gap: 12px;
         }
 
         .status-tabs {
           display: inline-flex;
-          background: var(--surface-raised);
+          background: var(--chrome-bg);
           border: 1px solid var(--border-light);
-          border-radius: var(--radius-full);
-          padding: 3px;
-          gap: 3px;
+          border-radius: var(--radius-sm);
+          overflow: hidden;
         }
 
         .tab-btn {
-          padding: 6px 14px;
-          border-radius: var(--radius-full);
-          font-size: 0.84rem;
-          font-weight: 650;
-          border: none;
+          padding: 8px 14px;
+          font-size: 12px;
+          font-weight: 600;
+          border: 0;
+          border-right: 1px solid var(--border-light);
           background: transparent;
           color: var(--text-muted);
           cursor: pointer;
           transition: color 140ms ease, background-color 140ms ease;
+        }
+
+        .tab-btn:last-child {
+          border-right: 0;
         }
 
         .tab-btn:hover {
@@ -696,9 +778,8 @@ export default function CaregiverPage() {
         }
 
         .tab-active {
-          background-color: var(--bg-card);
+          background-color: var(--gallery-card);
           color: var(--text-main);
-          box-shadow: var(--shadow-sm);
         }
 
         .search-and-toggles {
@@ -712,10 +793,11 @@ export default function CaregiverPage() {
           display: flex;
           align-items: center;
           gap: 8px;
-          background: var(--surface-raised);
+          background: var(--gallery-card);
           border: 1px solid var(--border-light);
-          padding: 6px 12px;
-          border-radius: var(--radius-full);
+          padding: 0 12px;
+          min-height: 38px;
+          border-radius: var(--radius-sm);
         }
 
         .search-icon {
@@ -725,25 +807,25 @@ export default function CaregiverPage() {
         .search-input {
           border: none;
           outline: none;
-          font-size: 0.88rem;
+          font-size: 13px;
           color: var(--text-main);
           background: transparent;
-          width: 180px;
+          width: 200px;
         }
 
         .thumb-toggle {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          padding: 6px 12px;
-          border-radius: var(--radius-full);
+          padding: 0 12px;
+          min-height: 38px;
+          border-radius: var(--radius-sm);
           border: 1px solid var(--border-light);
-          background-color: var(--surface-raised);
+          background-color: var(--gallery-card);
           color: var(--text-muted);
-          font-size: 0.86rem;
-          font-weight: 600;
+          font-size: 13px;
+          font-weight: 560;
           cursor: pointer;
-          transition: border-color 140ms ease, color 140ms ease;
         }
 
         .thumb-toggle:hover {
@@ -758,35 +840,54 @@ export default function CaregiverPage() {
         .incidents-feed {
           display: flex;
           flex-direction: column;
-          gap: 16px;
+          gap: 12px;
         }
 
-        .feed-error { color:var(--color-danger); font-size:0.9rem; }
+        .feed-error {
+          color: var(--color-danger);
+          font-size: 13px;
+        }
 
         .empty-feed {
-          background-color: var(--bg-card);
+          background-color: var(--gallery-card);
           border: 1px dashed var(--border-medium);
-          border-radius: var(--radius-lg);
-          padding: 48px 24px;
+          border-radius: var(--radius-md);
+          padding: 40px 24px;
           text-align: center;
         }
 
         .empty-title {
-          font-size: 1.15rem;
-          font-weight: 700;
+          font-size: 16px;
+          font-weight: 640;
           color: var(--text-main);
           margin-bottom: 6px;
         }
 
         .empty-sub {
-          font-size: 0.94rem;
+          font-size: 14px;
           color: var(--text-muted);
+        }
+
+        @media (max-width: 860px) {
+          .auth-split {
+            grid-template-columns: 1fr;
+          }
         }
 
         @media (max-width: 600px) {
           .caregiver-header {
             flex-direction: column;
             align-items: stretch;
+          }
+          .stats-strip {
+            grid-template-columns: 1fr;
+          }
+          .stat-cell {
+            border-right: 0;
+            border-bottom: 1px solid var(--border-light);
+          }
+          .stat-cell:last-child {
+            border-bottom: 0;
           }
           .filter-bar {
             flex-direction: column;

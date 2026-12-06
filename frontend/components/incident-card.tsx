@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Chip } from "@/components/chip";
 import { Clock, User } from "lucide-react";
 
 export interface IncidentItem {
@@ -54,28 +53,41 @@ export function IncidentCard({
     }
   };
 
+  const severityLabel =
+    incident.severity === "HIGH"
+      ? "High risk"
+      : incident.severity === "LOW"
+      ? "Routine"
+      : "Caution";
+
+  const statusLabel =
+    incident.status === "NEW"
+      ? "Open"
+      : incident.status === "ACKNOWLEDGED"
+      ? "Acknowledged"
+      : "Resolved";
+
   return (
-    <div className={`incident-card-root incident-${incident.status.toLowerCase()}`}>
+    <article className={`incident-row incident-${incident.severity.toLowerCase()} state-${incident.status.toLowerCase()}`}>
       <div className="incident-header">
-        <div className="incident-pills">
-          <Chip
-            variant={
-              incident.severity === "HIGH"
-                ? "high"
-                : incident.severity === "LOW"
-                ? "low"
-                : "medium"
-            }
-          >
-            {incident.severity} RISK
-          </Chip>
-          <span className={`status-pill status-${incident.status.toLowerCase()}`}>
-            {incident.status}
+        <div className="incident-meta-left">
+          <span className={`risk-dot risk-${incident.severity.toLowerCase()}`}>
+            <i />
+            {severityLabel}
           </span>
+          <span className={`status-label status-${incident.status.toLowerCase()}`}>
+            {statusLabel}
+          </span>
+          {incident.senior_name ? (
+            <span className="incident-senior-tag">
+              <User size={13} aria-hidden="true" />
+              <span>{incident.senior_name}</span>
+            </span>
+          ) : null}
         </div>
 
         <div className="incident-time">
-          <Clock size={15} aria-hidden="true" />
+          <Clock size={13} aria-hidden="true" />
           <span>{formatTimeAgo(incident.created_at)}</span>
         </div>
       </div>
@@ -93,23 +105,14 @@ export function IncidentCard({
         ) : null}
 
         <div className="incident-info">
-          {incident.senior_name ? (
-            <div className="incident-senior-tag">
-              <User size={14} aria-hidden="true" />
-              <span>{incident.senior_name}</span>
-            </div>
-          ) : null}
-
           <p className="incident-hold-off">{incident.hold_off}</p>
 
           {incident.signals && incident.signals.length > 0 ? (
-            <div className="incident-signals">
+            <ul className="incident-signals">
               {incident.signals.map((sig) => (
-                <span key={sig} className="signal-tag">
-                  {sig}
-                </span>
+                <li key={sig}>{sig}</li>
               ))}
-            </div>
+            </ul>
           ) : null}
         </div>
       </div>
@@ -141,20 +144,32 @@ export function IncidentCard({
       </div>
 
       <style jsx>{`
-        .incident-card-root {
-          background-color: var(--bg-card);
+        .incident-row {
+          background-color: var(--gallery-card);
           border: 1px solid var(--border-light);
-          border-radius: var(--radius-lg);
-          padding: 22px;
+          border-left-width: 3px;
+          border-radius: var(--radius-md);
+          padding: 16px 18px;
           display: flex;
           flex-direction: column;
-          gap: 16px;
-          box-shadow: var(--shadow-sm);
-          transition: border-color 160ms ease;
+          gap: 12px;
         }
 
-        .incident-card-root:hover {
-          border-color: var(--border-medium);
+        .incident-high {
+          border-left-color: var(--color-danger-border);
+        }
+
+        .incident-medium {
+          border-left-color: var(--color-accent-border);
+        }
+
+        .incident-low {
+          border-left-color: var(--color-safe-border);
+        }
+
+        .state-resolved {
+          border-left-color: var(--border-medium);
+          opacity: 0.85;
         }
 
         .incident-header {
@@ -162,59 +177,100 @@ export function IncidentCard({
           align-items: center;
           justify-content: space-between;
           flex-wrap: wrap;
-          gap: 12px;
+          gap: 10px;
+          font-size: 12px;
         }
 
-        .incident-pills {
+        .incident-meta-left {
           display: flex;
           align-items: center;
-          gap: 8px;
+          flex-wrap: wrap;
+          gap: 10px;
         }
 
-        .status-pill {
-          font-size: 0.78rem;
-          font-weight: 750;
-          letter-spacing: 0.04em;
-          padding: 3px 10px;
-          border-radius: var(--radius-full);
+        .risk-dot {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-weight: 640;
+          color: var(--text-main);
+        }
+
+        .risk-dot i {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          display: inline-block;
+        }
+
+        .risk-high i {
+          background: var(--color-danger-border);
+        }
+
+        .risk-medium i {
+          background: var(--color-accent-border);
+        }
+
+        .risk-low i {
+          background: var(--color-safe-border);
+        }
+
+        .status-label {
+          font: 600 11px var(--font-mono);
           text-transform: uppercase;
+          letter-spacing: 0.05em;
+          padding: 2px 7px;
+          border-radius: 4px;
+          border: 1px solid var(--border-light);
+          background: var(--bg-muted);
+          color: var(--text-muted);
         }
 
         .status-new {
-          background-color: var(--danger-bg);
-          color: var(--danger-title);
-          border: 1px solid rgba(239, 68, 68, 0.25);
+          color: var(--color-danger);
+          border-color: var(--color-danger-border);
+          background: var(--color-danger-subtle);
         }
 
         .status-acknowledged {
-          background-color: var(--warning-bg);
-          color: var(--warning-title);
-          border: 1px solid rgba(245, 158, 11, 0.25);
+          color: var(--color-accent);
+          border-color: var(--color-accent-border);
+          background: var(--color-accent-subtle);
         }
 
         .status-resolved {
-          background-color: var(--safe-bg);
-          color: var(--safe-title);
-          border: 1px solid rgba(16, 185, 129, 0.25);
+          color: var(--color-safe);
+          border-color: var(--color-safe-border);
+          background: var(--color-safe-subtle);
+        }
+
+        .incident-senior-tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-weight: 550;
+          color: var(--text-muted);
+          padding-left: 10px;
+          border-left: 1px solid var(--border-light);
         }
 
         .incident-time {
-          display: flex;
+          display: inline-flex;
           align-items: center;
-          gap: 6px;
-          font-size: 0.86rem;
+          gap: 5px;
+          font: 12px var(--font-mono);
           color: var(--text-muted);
         }
 
         .incident-body {
           display: flex;
-          gap: 16px;
+          gap: 14px;
         }
 
         .incident-thumbnail-box {
-          width: 80px;
-          height: 80px;
-          border-radius: var(--radius-md);
+          width: 72px;
+          height: 72px;
+          border-radius: 6px;
           overflow: hidden;
           background-color: var(--bg-page);
           border: 1px solid var(--border-light);
@@ -232,86 +288,71 @@ export function IncidentCard({
           flex-direction: column;
           gap: 8px;
           flex: 1;
-        }
-
-        .incident-senior-tag {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          font-size: 0.86rem;
-          font-weight: 650;
-          color: var(--color-primary);
+          min-width: 0;
         }
 
         .incident-hold-off {
-          font-size: 1.05rem;
-          font-weight: 650;
+          font-size: 14px;
+          font-weight: 560;
           color: var(--text-main);
           line-height: 1.5;
         }
 
         .incident-signals {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-        }
-
-        .signal-tag {
-          font-size: 0.78rem;
-          font-weight: 600;
+          margin: 0;
+          padding-left: 16px;
+          display: grid;
+          gap: 3px;
+          font-size: 12px;
           color: var(--text-muted);
-          background-color: var(--surface-raised);
-          border: 1px solid var(--border-light);
-          padding: 2px 8px;
-          border-radius: var(--radius-full);
+          line-height: 1.45;
         }
 
         .incident-actions {
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 8px;
           border-top: 1px solid var(--border-light);
-          padding-top: 14px;
+          padding-top: 12px;
         }
 
         .action-btn {
-          padding: 8px 16px;
-          border-radius: var(--radius-full);
-          font-size: 0.88rem;
-          font-weight: 650;
+          padding: 0 14px;
+          border-radius: 6px;
+          font-size: 13px;
+          font-weight: 600;
           cursor: pointer;
-          border: 1px solid transparent;
-          min-height: 38px;
-          transition: background-color 140ms ease;
+          border: 1px solid var(--border-light);
+          min-height: 36px;
+          transition: background-color 140ms ease, border-color 140ms ease;
         }
 
         .ack-btn {
-          background-color: var(--warning-bg);
-          color: var(--warning-title);
-          border-color: var(--warning-border);
+          background-color: var(--bg-muted);
+          color: var(--text-main);
         }
 
         .ack-btn:hover:not(:disabled) {
-          background-color: var(--surface-raised);
+          border-color: var(--color-primary);
+          color: var(--color-primary);
         }
 
         .resolve-btn {
-          background-color: var(--surface-raised);
+          background-color: var(--gallery-card);
           color: var(--text-main);
-          border-color: var(--border-light);
         }
 
         .resolve-btn:hover:not(:disabled) {
           background-color: var(--bg-muted);
-          border-color: var(--text-muted);
+          border-color: var(--border-medium);
         }
 
         .resolved-notice {
-          font-size: 0.9rem;
-          font-weight: 700;
-          color: var(--color-primary);
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--color-safe);
         }
       `}</style>
-    </div>
+    </article>
   );
 }

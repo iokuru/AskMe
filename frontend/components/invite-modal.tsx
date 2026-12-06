@@ -89,7 +89,7 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
               <input
                 id="senior-nickname"
                 type="text"
-                placeholder="e.g. Mom, Dad, Grandma"
+                placeholder="e.g. Maa, Papa, Dada"
                 value={seniorName}
                 onChange={(e) => setSeniorName(e.target.value)}
                 className="input-field"
@@ -159,17 +159,16 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
 
         .modal-card {
           position: relative;
-          background-color: var(--bg-card);
-          border-radius: var(--radius-lg);
-          border: 1.5px solid var(--border-light);
-          box-shadow: var(--shadow-md);
+          background-color: var(--gallery-card);
+          border-radius: var(--radius-md);
+          border: 1px solid var(--border-medium);
           width: 100%;
-          max-width: 480px;
-          padding: 24px;
+          max-width: 460px;
+          padding: 22px;
           z-index: 201;
           display: flex;
           flex-direction: column;
-          gap: 20px;
+          gap: 18px;
         }
 
         .modal-header {
@@ -179,8 +178,9 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
         }
 
         .modal-title {
-          font-size: 1.35rem;
-          font-weight: 700;
+          font-size: 1.15rem;
+          font-weight: 650;
+          letter-spacing: -0.015em;
           color: var(--text-main);
         }
 
