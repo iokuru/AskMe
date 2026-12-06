@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { Shell } from "@/components/shell";
 import { Dropzone } from "@/components/dropzone";
 import { ContextNote } from "@/components/context-note";
@@ -41,6 +42,8 @@ import {
   Copy,
   Check,
   Share2,
+  Volume2,
+  Square,
 } from "lucide-react";
 
 type FlowState = "idle" | "uploading" | "extracting" | "analyzing" | "result" | "quota" | "error";
@@ -83,6 +86,15 @@ export default function SeniorPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showPairingModal, setShowPairingModal] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let initialCountry = "IN";
@@ -141,6 +153,10 @@ export default function SeniorPage() {
   };
 
   const handleReset = () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
     handleClearFile();
     setContextText("");
     setPastedMessage("");
@@ -149,6 +165,30 @@ export default function SeniorPage() {
     setErrorMessage(null);
     setCopiedSummary(false);
     setFlowState("idle");
+  };
+
+  const handleToggleSpeak = () => {
+    if (!result || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    const textToSpeak = [
+      result.headline,
+      result.hold_off,
+      result.safe_alternative,
+    ]
+      .filter(Boolean)
+      .join(". ");
+    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+    utterance.lang = "en-IN";
+    utterance.rate = 0.95;
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    window.speechSynthesis.cancel();
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
   };
 
   const handleTextPaste = (text: string) => {
@@ -443,6 +483,15 @@ export default function SeniorPage() {
                 {result.category && (
                   <span className="category-label">{formatCategory(result.category)}</span>
                 )}
+                <button
+                  type="button"
+                  className="listen-btn"
+                  onClick={handleToggleSpeak}
+                  aria-label={isSpeaking ? "Stop reading guidance aloud" : "Listen to guidance aloud"}
+                >
+                  {isSpeaking ? <Square size={13} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}
+                  <span>{isSpeaking ? "Stop" : "Listen"}</span>
+                </button>
               </div>
             </div>
 
@@ -521,6 +570,16 @@ export default function SeniorPage() {
                     <p className="snippet-text">{checkedSnippet}</p>
                   </div>
                 )}
+
+                <div className="tools-links-panel">
+                  <span className="rail-kicker">RELATED TOOLS</span>
+                  <Link href="/recovery" className="rail-route-link">
+                    Already clicked or paid? Follow recovery steps
+                  </Link>
+                  <Link href="/directory" className="rail-route-link">
+                    Verify official bank & helpline numbers
+                  </Link>
+                </div>
               </aside>
             </div>
           </div>
@@ -891,6 +950,24 @@ export default function SeniorPage() {
           font-weight: 550;
         }
 
+        .listen-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 11px;
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          background: var(--gallery-card);
+          color: var(--text-main);
+          font-size: 12.5px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .listen-btn:hover {
+          border-color: var(--border-medium);
+        }
+
         .result-grid {
           display: grid;
           grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.75fr);
@@ -1000,7 +1077,8 @@ export default function SeniorPage() {
         }
 
         .share-panel,
-        .snippet-panel {
+        .snippet-panel,
+        .tools-links-panel {
           background: var(--gallery-card);
           border: 1px solid var(--border-light);
           border-radius: var(--radius-md);
@@ -1008,6 +1086,18 @@ export default function SeniorPage() {
           display: flex;
           flex-direction: column;
           gap: 8px;
+        }
+
+        :global(.rail-route-link) {
+          font-size: 13px;
+          font-weight: 580;
+          color: var(--color-primary);
+          text-decoration: none;
+          line-height: 1.4;
+        }
+
+        :global(.rail-route-link:hover) {
+          text-decoration: underline;
         }
 
         .share-panel p {

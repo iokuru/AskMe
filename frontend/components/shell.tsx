@@ -2,17 +2,28 @@
 
 import React from "react";
 import Link from "next/link";
-import { MessageSquareText, UsersRound } from "lucide-react";
+import { LifeBuoy, MessageSquareText, ShieldCheck, UsersRound } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 interface ShellProps {
   children: React.ReactNode;
-  activeSection?: "landing" | "senior" | "caregiver";
+  activeSection?: "landing" | "senior" | "directory" | "recovery" | "caregiver";
 }
 
 export function Shell({ children, activeSection = "senior" }: ShellProps) {
   const isSenior = activeSection === "senior";
+  const isDirectory = activeSection === "directory";
+  const isRecovery = activeSection === "recovery";
   const isCaregiver = activeSection === "caregiver";
+  const topbarLabel = isSenior
+    ? "Message check"
+    : isDirectory
+    ? "Official contacts"
+    : isRecovery
+    ? "Recovery guide"
+    : isCaregiver
+    ? "Family space"
+    : "";
 
   return (
     <div className="app-shell">
@@ -23,6 +34,14 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
           <Link href="/check" className={isSenior ? "rail-link rail-link-active" : "rail-link"} aria-current={isSenior ? "page" : undefined}>
             <MessageSquareText size={19} aria-hidden="true" />
             <span>Message check</span>
+          </Link>
+          <Link href="/directory" className={isDirectory ? "rail-link rail-link-active" : "rail-link"} aria-current={isDirectory ? "page" : undefined}>
+            <ShieldCheck size={19} aria-hidden="true" />
+            <span>Official contacts</span>
+          </Link>
+          <Link href="/recovery" className={isRecovery ? "rail-link rail-link-active" : "rail-link"} aria-current={isRecovery ? "page" : undefined}>
+            <LifeBuoy size={19} aria-hidden="true" />
+            <span>If you clicked</span>
           </Link>
           <Link href="/caregiver" className={isCaregiver ? "rail-link rail-link-active" : "rail-link"} aria-current={isCaregiver ? "page" : undefined}>
             <UsersRound size={19} aria-hidden="true" />
@@ -39,7 +58,7 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
 
       <div className="app-main-column">
         <header className="app-topbar">
-          <div className="topbar-title">{isSenior ? "Message check" : isCaregiver ? "Family space" : ""}</div>
+          <div className="topbar-title">{topbarLabel}</div>
           <div className="topbar-controls">
             <Link href="/caregiver" className="topbar-portal-link">
               <UsersRound size={16} aria-hidden="true" />
@@ -79,14 +98,14 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
         @media(max-width:900px) { .app-shell { grid-template-columns:220px minmax(0,1fr); } .app-rail { width:220px; padding-inline:12px; } .shell-container { padding:24px 20px 52px; } }
         @media(max-width:700px) {
           .app-shell { display:flex; flex-direction:column; }
-          .app-rail { position:static; width:100%; height:auto; padding:6px 14px; border-right:0; border-bottom:1px solid var(--border-light); flex-direction:row; align-items:center; justify-content:space-between; }
-          :global(.rail-brand) { margin:0; font-size:18px; min-height:60px; }
-          .rail-nav { display:flex; align-items:center; gap:6px; }
+          .app-rail { position:static; width:100%; height:auto; padding:10px 14px; border-right:0; border-bottom:1px solid var(--border-light); flex-direction:column; align-items:stretch; gap:8px; }
+          :global(.rail-brand) { margin:0; font-size:18px; min-height:32px; }
+          .rail-nav { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
           .rail-heading { display:none; }
-          :global(.rail-link) { min-height:60px; min-width:60px; padding:0 12px; font-size:14px; }
-          :global(.rail-link svg) { width:18px; height:18px; }
+          :global(.rail-link) { min-height:38px; min-width:0; padding:6px 10px; font-size:13px; gap:6px; }
+          :global(.rail-link svg) { width:16px; height:16px; }
           .rail-bottom { display:none; }
-          .app-topbar { position:static; min-height:60px; padding:0 16px; }
+          .app-topbar { position:static; min-height:52px; padding:0 16px; }
           .topbar-title { font-size:15px; }
           .shell-container { padding:20px 16px 40px; }
         }
