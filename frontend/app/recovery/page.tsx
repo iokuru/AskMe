@@ -269,11 +269,16 @@ export default function RecoveryPage() {
           gap: 7px;
           padding: 10px 16px;
           border-radius: var(--radius-sm);
-          background: var(--color-danger);
-          color: #ffffff;
+          background: var(--danger-btn-bg);
+          color: var(--danger-btn-ink);
           font-size: 14px;
           font-weight: 650;
           text-decoration: none;
+          transition: background 140ms ease;
+        }
+
+        :global(.em-call-btn:hover) {
+          background: var(--danger-btn-hover);
         }
 
         :global(.em-portal-btn) {

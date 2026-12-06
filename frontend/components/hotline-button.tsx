@@ -44,7 +44,6 @@ export function HotlineButton({
   return (
     <div className="hotline-card">
       <div className="hotline-header">
-        <span className="hotline-kicker">OFFICIAL HELPLINE</span>
         <h2 className="hotline-title">{displayName}</h2>
         <p className="hotline-desc">
           {isIndia
@@ -107,13 +106,7 @@ export function HotlineButton({
         .hotline-header {
           display: flex;
           flex-direction: column;
-          gap: 4px;
-        }
-
-        .hotline-kicker {
-          font: 600 10px var(--font-mono);
-          letter-spacing: 0.1em;
-          color: var(--text-muted);
+          gap: 5px;
         }
 
         .hotline-title {

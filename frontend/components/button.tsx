@@ -128,13 +128,14 @@ export function Button({
         }
 
         .btn-danger {
-          background-color: var(--color-danger);
-          color: #ffffff;
-          border-color: var(--color-danger);
+          background-color: var(--danger-btn-bg);
+          color: var(--danger-btn-ink);
+          border-color: var(--danger-btn-bg);
         }
 
         .btn-danger:hover:not(:disabled) {
-          background-color: #b91c1c;
+          background-color: var(--danger-btn-hover);
+          border-color: var(--danger-btn-hover);
         }
 
         .btn-ghost {
