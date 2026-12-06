@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { BrandMark } from "@/components/brand-mark";
 
 interface ShellProps {
   children: React.ReactNode;
@@ -87,7 +88,7 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
       <aside className="app-rail">
         <div className="rail-top">
           <Link href="/" className="rail-brand" title="AskMe Home">
-            <span className="rail-brand-mark" aria-hidden="true">A</span>
+            <BrandMark size={21} />
             {!collapsed && <span>AskMe</span>}
           </Link>
           <button
@@ -98,7 +99,7 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
             aria-expanded={!collapsed}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
         </div>
 
@@ -141,7 +142,10 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
             >
               <Menu size={18} aria-hidden="true" />
             </button>
-            <Link href="/" className="mobile-brand">AskMe</Link>
+            <Link href="/" className="mobile-brand">
+              <BrandMark size={19} />
+              <span>AskMe</span>
+            </Link>
             {topbarLabel ? <div className="topbar-title">{topbarLabel}</div> : null}
           </div>
 
@@ -165,7 +169,7 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
           <div className="mobile-drawer">
             <div className="mobile-drawer-head">
               <Link href="/" className="rail-brand" onClick={() => setMobileOpen(false)}>
-                <span className="rail-brand-mark" aria-hidden="true">A</span>
+                <BrandMark size={21} />
                 <span>AskMe</span>
               </Link>
               <button
