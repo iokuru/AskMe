@@ -7,14 +7,14 @@ export interface CountryPickerProps {
 }
 
 const supportedCountries = [
+  { code: "IN", label: "India" },
   { code: "US", label: "United States" },
   { code: "UK", label: "United Kingdom" },
-  { code: "IN", label: "India" },
   { code: "AU", label: "Australia" },
 ];
 
 export function detectBrowserCountry(): string {
-  if (typeof navigator === "undefined") return "US";
+  if (typeof navigator === "undefined") return "IN";
 
   const languages = navigator.languages || [navigator.language || ""];
   for (const lang of languages) {
@@ -29,7 +29,7 @@ export function detectBrowserCountry(): string {
     }
   }
 
-  return "US";
+  return "IN";
 }
 
 export function CountryPicker({
@@ -48,7 +48,7 @@ export function CountryPicker({
         value={selectedCountry}
         onChange={(e) => onCountryChange(e.target.value)}
         className="country-select"
-        aria-label="Select your country for local fraud hotline"
+        aria-label="Select your country for local fraud helpline"
       >
         {supportedCountries.map((c) => (
           <option key={c.code} value={c.code}>
@@ -61,17 +61,17 @@ export function CountryPicker({
         .country-wrapper {
           display: inline-flex;
           align-items: center;
-          gap: 6px;
-          background: var(--surface-raised);
+          gap: 8px;
+          background: var(--gallery-card);
           border: 1px solid var(--border-light);
-          min-height: 38px;
+          min-height: 40px;
           padding: 4px 12px;
-          border-radius: var(--radius-full);
+          border-radius: var(--radius-sm);
           transition: border-color 140ms ease;
         }
 
         .country-wrapper:hover {
-          border-color: var(--text-muted);
+          border-color: var(--border-medium);
         }
 
         .country-label {
@@ -83,8 +83,8 @@ export function CountryPicker({
         .country-select {
           background: transparent;
           border: none;
-          font-size: 0.86rem;
-          font-weight: 650;
+          font-size: 0.88rem;
+          font-weight: 600;
           color: var(--text-main);
           cursor: pointer;
           outline: none;
