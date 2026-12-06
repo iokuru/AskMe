@@ -10,20 +10,19 @@ export function QuotaCard({ country }: QuotaCardProps) {
   return (
     <div className="quota-card" role="status">
       <div className="quota-header">
-        <span className="quota-icon" aria-hidden="true">
-          <Clock size={28} strokeWidth={2.4} />
+        <span className="quota-kicker">
+          <Clock size={15} strokeWidth={2} aria-hidden="true" />
+          <span>DAILY LIMIT</span>
         </span>
-        <div>
-          <h2 className="quota-title">Daily check limit reached</h2>
-          <p className="quota-desc">
-            To ensure AskMe remains completely free for everyone, checks are limited each day. Daily checks will reset tomorrow morning.
-          </p>
-        </div>
+        <h2 className="quota-title">Daily check limit reached</h2>
+        <p className="quota-desc">
+          To keep AskMe free for everyone, checks are limited each day. Daily checks reset tomorrow morning.
+        </p>
       </div>
 
       <div className="quota-reassurance">
         <p className="quota-reassurance-text">
-          If you are worried about a message or phone call right now, official fraud specialists are available by phone.
+          If you are worried about a message or call right now, official cyber fraud help is available by phone.
         </p>
 
         <HotlineButton country={country} />
@@ -31,61 +30,58 @@ export function QuotaCard({ country }: QuotaCardProps) {
 
       <style jsx>{`
         .quota-card {
-          background-color: var(--warning-bg);
-          border: 1px solid var(--warning-border);
-          border-radius: var(--radius-lg);
-          padding: 28px 24px;
+          background-color: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-left: 3px solid var(--color-accent-border);
+          border-radius: var(--radius-md);
+          padding: 20px;
           display: flex;
           flex-direction: column;
-          gap: 20px;
+          gap: 16px;
         }
 
         .quota-header {
           display: flex;
-          align-items: flex-start;
-          gap: 16px;
+          flex-direction: column;
+          gap: 6px;
         }
 
-        .quota-icon {
+        .quota-kicker {
           display: inline-flex;
           align-items: center;
-          justify-content: center;
-          width: 48px;
-          height: 48px;
-          border-radius: var(--radius-md);
-          background-color: var(--warning-icon-bg);
-          color: var(--warning-icon-ink);
-          flex-shrink: 0;
+          gap: 6px;
+          font-family: var(--font-mono);
+          font-size: 0.72rem;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          color: var(--warning-title);
         }
 
         .quota-title {
-          font-size: 1.35rem;
-          font-weight: 700;
-          color: var(--warning-title);
-          margin-bottom: 6px;
+          font-size: 1.12rem;
+          font-weight: 650;
+          color: var(--text-main);
+          letter-spacing: -0.015em;
         }
 
         .quota-desc {
-          font-size: 1.05rem;
-          color: var(--text-main);
+          font-size: 0.94rem;
+          color: var(--text-muted);
           line-height: 1.5;
         }
 
         .quota-reassurance {
-          background-color: var(--surface-raised);
-          border-radius: var(--radius-md);
-          padding: 16px;
-          border: 1px solid var(--warning-border);
+          border-top: 1px solid var(--border-light);
+          padding-top: 14px;
           display: flex;
           flex-direction: column;
           gap: 12px;
         }
 
         .quota-reassurance-text {
-          font-size: 1rem;
+          font-size: 0.9rem;
           color: var(--text-muted);
         }
-
       `}</style>
     </div>
   );

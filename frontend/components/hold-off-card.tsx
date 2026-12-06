@@ -1,95 +1,66 @@
 import React from "react";
-import { Hand } from "lucide-react";
 
 export interface HoldOffCardProps {
   advice: string;
+  severity?: "HIGH" | "MEDIUM" | "LOW";
 }
 
-export function HoldOffCard({ advice }: HoldOffCardProps) {
+export function HoldOffCard({ advice, severity = "HIGH" }: HoldOffCardProps) {
+  const accent =
+    severity === "LOW"
+      ? "var(--color-safe-border)"
+      : severity === "MEDIUM"
+      ? "var(--color-accent-border)"
+      : "var(--color-danger-border)";
+
   return (
-    <div className="hold-card">
+    <div className="hold-card" style={{ borderLeftColor: accent }}>
       <div className="hold-header">
-        <span className="hold-icon" aria-hidden="true">
-          <Hand size={24} strokeWidth={2.4} />
-        </span>
+        <span className="hold-kicker">IMMEDIATE STEP</span>
         <h2 className="hold-title">Hold off on this right now</h2>
       </div>
 
-      <div className="hold-body">
-        <p className="hold-advice">{advice}</p>
-      </div>
+      <p className="hold-advice">{advice}</p>
 
       <style jsx>{`
         .hold-card {
-          background-color: var(--warning-bg);
-          border: 1px solid var(--warning-border);
-          border-radius: var(--radius-lg);
-          padding: 24px;
+          background-color: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-left-width: 3px;
+          border-radius: var(--radius-md);
+          padding: 18px 20px;
           display: flex;
           flex-direction: column;
-          gap: 12px;
-          box-shadow: var(--shadow-sm);
+          gap: 8px;
         }
 
         .hold-header {
           display: flex;
-          align-items: center;
-          gap: 12px;
+          flex-direction: column;
+          gap: 3px;
         }
 
-        .hold-icon {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          width: 42px;
-          height: 42px;
-          border-radius: var(--radius-md);
-          background-color: var(--warning-icon-bg);
-          color: var(--warning-icon-ink);
-          flex-shrink: 0;
+        .hold-kicker {
+          font: 600 10px var(--font-mono);
+          letter-spacing: 0.1em;
+          color: var(--text-muted);
         }
 
         .hold-title {
-          font-size: 1.35rem;
-          font-weight: 700;
-          color: var(--warning-title);
-          letter-spacing: -0.01em;
-        }
-
-        .hold-body {
-          padding-left: 54px;
+          font-size: 16px;
+          font-weight: 640;
+          color: var(--text-main);
+          letter-spacing: -0.015em;
+          margin: 0;
         }
 
         .hold-advice {
-          font-size: 1.15rem;
-          line-height: 1.6;
+          font-size: 15px;
+          line-height: 1.55;
           color: var(--text-main);
-          font-weight: 600;
+          font-weight: 500;
           white-space: pre-line;
-        }
-
-        @media (max-width: 600px) {
-          .hold-body {
-            padding-left: 0;
-          }
-          .hold-title {
-            font-size: 1.2rem;
-          }
-          .hold-advice {
-            font-size: 1.05rem;
-          }
-        }
-
-        @media (max-width: 360px) {
-          .hold-card {
-            padding: 16px;
-          }
-          .hold-title {
-            font-size: 1.1rem;
-          }
-          .hold-advice {
-            font-size: 0.98rem;
-          }
+          margin: 0;
         }
       `}</style>
     </div>

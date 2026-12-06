@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { Shell } from "@/components/shell";
 import { Dropzone } from "@/components/dropzone";
-import { PreviewCard } from "@/components/preview";
 import { ContextNote } from "@/components/context-note";
+import { PreviewCard } from "@/components/preview";
 import { CheckButton } from "@/components/check-button";
 import { HoldOffCard } from "@/components/hold-off-card";
 import { AlternativeCard } from "@/components/alternative-card";
@@ -14,7 +14,6 @@ import { ProgressCard } from "@/components/progress-card";
 import { OfflineBanner } from "@/components/offline-banner";
 import { FailureCard } from "@/components/failure-card";
 import { QuotaCard } from "@/components/quota-card";
-import { Button } from "@/components/button";
 import { PracticeScenarios, sampleScenarios } from "@/components/practice-scenarios";
 import { HistoryDrawer } from "@/components/history-drawer";
 import { PairingModal } from "@/components/pairing-modal";
@@ -33,13 +32,15 @@ import {
 } from "@/lib/api";
 import { extractTextInBrowser } from "@/lib/ocr";
 import {
-  RotateCcw,
+  ArrowLeft,
   Image as ImageIcon,
   AlignLeft,
-  Upload,
-  ClipboardPaste,
+  FileText,
   Link2,
   X,
+  Copy,
+  Check,
+  Share2,
 } from "lucide-react";
 
 type FlowState = "idle" | "uploading" | "extracting" | "analyzing" | "result" | "quota" | "error";
@@ -47,20 +48,27 @@ type FlowState = "idle" | "uploading" | "extracting" | "analyzing" | "result" | 
 function formatCategory(cat?: string): string {
   if (!cat) return "";
   const map: Record<string, string> = {
-    bank: "Banking Alert",
-    delivery: "Delivery Alert",
-    utility: "Utility Alert",
-    prize: "Prize Claim",
-    tech_support: "Tech Support Alert",
-    "tech support": "Tech Support Alert",
+    bank: "Banking & UPI",
+    delivery: "Parcel & Courier",
+    utility: "Electricity & Telecom",
+    prize: "Lottery & Reward",
+    tech_support: "Tech Support",
+    "tech support": "Tech Support",
     relative_in_need: "Family Impersonation",
     "relative in need": "Family Impersonation",
     romance: "Online Contact",
-    tax: "Legal / Tax Threat",
+    tax: "Legal / Digital Arrest",
     other: "Suspicious Request",
   };
   return map[cat.toLowerCase()] || cat.charAt(0).toUpperCase() + cat.slice(1);
 }
+
+const indiaRedFlags = [
+  { title: "Digital arrest calls", detail: "Police, CBI, or customs never conduct arrests or demand money over WhatsApp video." },
+  { title: "UPI PIN to receive money", detail: "You never need to scan a QR code or enter your UPI PIN to receive cashback or refunds." },
+  { title: "Electricity cut tonight", detail: "Power boards never send personal mobile numbers to update bills before midnight." },
+  { title: "KYC or e-Challan APK files", detail: "Banks and traffic police never ask you to install .apk files on WhatsApp." },
+];
 
 export default function SeniorPage() {
   const [flowState, setFlowState] = useState<FlowState>("idle");
@@ -68,11 +76,13 @@ export default function SeniorPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [contextText, setContextText] = useState("");
   const [pastedMessage, setPastedMessage] = useState("");
+  const [checkedSnippet, setCheckedSnippet] = useState("");
   const [inputMode, setInputMode] = useState<"image" | "text" | "practice">("image");
-  const [selectedCountry, setSelectedCountry] = useState("US");
+  const [selectedCountry, setSelectedCountry] = useState("IN");
   const [result, setResult] = useState<IncidentResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showPairingModal, setShowPairingModal] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   useEffect(() => {
     const detectedCountry = detectBrowserCountry();
@@ -112,9 +122,10 @@ export default function SeniorPage() {
     handleClearFile();
     setContextText("");
     setPastedMessage("");
-    setInputMode("image");
+    setCheckedSnippet("");
     setResult(null);
     setErrorMessage(null);
+    setCopiedSummary(false);
     setFlowState("idle");
   };
 
@@ -178,6 +189,7 @@ export default function SeniorPage() {
         return;
       }
 
+      setCheckedSnippet(combinedText);
       setFlowState("analyzing");
       window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -218,6 +230,23 @@ export default function SeniorPage() {
     void executeCheck(messageText);
   };
 
+  const buildShareText = (res: IncidentResult) => {
+    const levelText =
+      res.severity === "HIGH" ? "High Risk" : res.severity === "MEDIUM" ? "Needs Caution" : "Routine";
+    const hotlinePart = res.hotline_phone ? `Helpline: ${res.hotline_phone}` : "";
+    return `AskMe Check (${levelText}): ${res.headline || ""}\nDo not: ${res.hold_off}\nSafe step: ${res.safe_alternative}\n${hotlinePart}`.trim();
+  };
+
+  const handleCopySummary = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(buildShareText(result));
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+    }
+  };
+
   const hasInput =
     inputMode === "image"
       ? Boolean(selectedFile || contextText.trim() || pastedMessage.trim())
@@ -232,50 +261,119 @@ export default function SeniorPage() {
           <div className="workbench">
             <header className="page-intro">
               <div>
-                <p className="page-kicker">MESSAGE REVIEW</p>
+                <p className="page-kicker">MESSAGE CHECK</p>
                 <h1>Check before you reply</h1>
-                <p className="page-description">Bring the message here. We’ll help you decide what to do next.</p>
+                <p className="page-description">Upload a screenshot, paste an SMS or WhatsApp message, or test a common scam.</p>
               </div>
-              <div className="region-control"><span>Hotline region</span><CountryPicker selectedCountry={selectedCountry} onCountryChange={setSelectedCountry} /></div>
+              <div className="region-control">
+                <span>Helpline region</span>
+                <CountryPicker selectedCountry={selectedCountry} onCountryChange={setSelectedCountry} />
+              </div>
             </header>
 
-            <section className="gallery-section" aria-labelledby="start-heading">
-              <div className="section-heading"><div><h2 id="start-heading">Start with a message</h2><p>Choose the format you have on hand.</p></div></div>
-              <div className="mode-gallery" role="tablist" aria-label="Choose a message format">
-                <button type="button" role="tab" aria-selected={inputMode === "image"} className={`mode-card ${inputMode === "image" ? "mode-selected" : ""}`} onClick={() => setInputMode("image")}>
-                  <span className="mode-card-head"><span className="mode-icon"><ImageIcon size={17} /></span><span className="mode-index">Photo</span></span>
-                  <span className="mode-preview upload-preview"><span className="preview-file"><Upload size={18} /><span>Screenshot or photo</span></span><span className="preview-action">Choose image <span>Select</span></span></span>
-                  <span className="mode-card-title">Screenshot</span><span className="mode-card-copy">Upload a photo or paste one from your clipboard.</span>
-                </button>
-                <button type="button" role="tab" aria-selected={inputMode === "text"} className={`mode-card ${inputMode === "text" ? "mode-selected" : ""}`} onClick={() => setInputMode("text")}>
-                  <span className="mode-card-head"><span className="mode-icon"><AlignLeft size={17} /></span><span className="mode-index">Text</span></span>
-                  <span className="mode-preview text-preview"><span className="preview-lines"><i /><i /><i /></span><span className="preview-cursor" /></span>
-                  <span className="mode-card-title">Message text</span><span className="mode-card-copy">Paste the words you received, links included.</span>
-                </button>
-                <button type="button" role="tab" aria-selected={inputMode === "practice"} className={`mode-card ${inputMode === "practice" ? "mode-selected" : ""}`} onClick={() => setInputMode("practice")}>
-                  <span className="mode-card-head"><span className="mode-icon"><ClipboardPaste size={17} /></span><span className="mode-index">Samples</span></span>
-                  <span className="mode-preview sample-preview"><span className="sample-bubble">Your parcel is on hold. Pay a small redelivery fee now.</span><span className="sample-time">11:42 AM</span></span>
-                  <span className="mode-card-title">Try a sample</span><span className="mode-card-copy">Walk through a sample message first.</span>
-                </button>
-              </div>
-            </section>
+            <div className="workbench-grid">
+              <section className="active-workspace" aria-label="Message input">
+                <div className="tab-strip" role="tablist" aria-label="Choose input format">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inputMode === "image"}
+                    className={`tab-item ${inputMode === "image" ? "tab-active" : ""}`}
+                    onClick={() => setInputMode("image")}
+                  >
+                    <ImageIcon size={16} aria-hidden="true" />
+                    <span>Screenshot</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inputMode === "text"}
+                    className={`tab-item ${inputMode === "text" ? "tab-active" : ""}`}
+                    onClick={() => setInputMode("text")}
+                  >
+                    <AlignLeft size={16} aria-hidden="true" />
+                    <span>Message text</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inputMode === "practice"}
+                    className={`tab-item ${inputMode === "practice" ? "tab-active" : ""}`}
+                    onClick={() => setInputMode("practice")}
+                  >
+                    <FileText size={16} aria-hidden="true" />
+                    <span>Try a sample</span>
+                  </button>
+                </div>
 
-            <section className="active-workspace" aria-labelledby="workspace-title">
-              <div className="active-workspace-heading"><div><span className="workspace-index">{inputMode === "image" ? <ImageIcon size={17} /> : inputMode === "text" ? <AlignLeft size={17} /> : <ClipboardPaste size={17} />}</span><div><h2 id="workspace-title">{inputMode === "image" ? "Add a screenshot" : inputMode === "text" ? "Paste the message" : "Try a sample message"}</h2><p>{inputMode === "image" ? "Your image is processed for this check only." : inputMode === "text" ? "Include the sender or any unusual details if useful." : "Select a message to run a check right away."}</p></div></div></div>
-              <div className="workspace-body">
-                {inputMode === "image" && <div className="input-pane">{!selectedFile ? <Dropzone onFileSelect={handleFileSelect} onTextPaste={handleTextPaste} /> : previewUrl && <PreviewCard file={selectedFile} previewUrl={previewUrl} onClear={handleClearFile} />}<ContextNote mode="context" value={contextText} onChange={setContextText} /></div>}
-                {inputMode === "text" && <div className="input-pane"><ContextNote mode="paste" value={pastedMessage} onChange={setPastedMessage} /></div>}
-                {inputMode === "practice" && <div className="input-pane"><PracticeScenarios onSelectScenario={handleSelectScenario} /></div>}
-                {inputMode !== "practice" && <div className="workspace-submit"><CheckButton onClick={handleCheck} hasInput={hasInput} loading={false} /></div>}
-              </div>
-            </section>
-            <div className="privacy-line"><span className="privacy-dot" /> No account needed <span className="privacy-separator">·</span> Your screenshot is cleared after its check</div>
-            <div className="check-footer-tools">
-              <HistoryDrawer />
-              <button type="button" className="pair-trigger-btn" onClick={() => setShowPairingModal(true)}>
-                <Link2 size={16} aria-hidden="true" />
-                <span>Link a family caregiver</span>
-              </button>
+                <div className="workspace-body">
+                  {inputMode === "image" && (
+                    <div className="input-pane">
+                      {!selectedFile ? (
+                        <Dropzone onFileSelect={handleFileSelect} onTextPaste={handleTextPaste} />
+                      ) : (
+                        previewUrl && <PreviewCard file={selectedFile} previewUrl={previewUrl} onClear={handleClearFile} />
+                      )}
+                      <ContextNote mode="context" value={contextText} onChange={setContextText} />
+                    </div>
+                  )}
+                  {inputMode === "text" && (
+                    <div className="input-pane">
+                      <ContextNote mode="paste" value={pastedMessage} onChange={setPastedMessage} />
+                    </div>
+                  )}
+                  {inputMode === "practice" && (
+                    <div className="input-pane">
+                      <PracticeScenarios onSelectScenario={handleSelectScenario} />
+                    </div>
+                  )}
+                  {inputMode !== "practice" && (
+                    <div className="workspace-submit">
+                      <CheckButton onClick={handleCheck} hasInput={hasInput} loading={false} />
+                    </div>
+                  )}
+                </div>
+
+                <div className="workspace-footer">
+                  <span className="privacy-note">
+                    <span className="privacy-dot" />
+                    No account needed · Checked privately on your device
+                  </span>
+                  <div className="footer-actions">
+                    <HistoryDrawer />
+                    <button type="button" className="pair-trigger-btn" onClick={() => setShowPairingModal(true)}>
+                      <Link2 size={15} aria-hidden="true" />
+                      <span>Link caregiver</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <aside className="guide-rail" aria-label="Common scam warning signs">
+                <div className="guide-block">
+                  <p className="guide-kicker">COMMON IN INDIA</p>
+                  <h2>Watch out for these signs</h2>
+                  <ul className="flags-list">
+                    {indiaRedFlags.map((flag) => (
+                      <li key={flag.title}>
+                        <strong>{flag.title}</strong>
+                        <p>{flag.detail}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="guide-helpline-box">
+                  <p className="guide-kicker">EMERGENCY HELP</p>
+                  <div className="helpline-stat">
+                    <strong>1930</strong>
+                    <span>24x7 National Cyber Crime Helpline</span>
+                  </div>
+                  <p className="helpline-sub">
+                    Report lost money at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or scam SMS/calls on <a href="https://sancharsaathi.gov.in" target="_blank" rel="noopener noreferrer">sancharsaathi.gov.in</a>.
+                  </p>
+                </div>
+              </aside>
             </div>
           </div>
         )}
@@ -305,69 +403,103 @@ export default function SeniorPage() {
 
         {flowState === "result" && result && (
           <div className="result-layout">
-            <header className="result-header">
-              <div className="result-badge-row">
-                <span className={`result-eyebrow ${result.severity.toLowerCase()}`}>
+            <div className="result-topbar">
+              <button type="button" className="back-link-btn" onClick={handleReset}>
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>Check another message</span>
+              </button>
+
+              <div className="verdict-meta">
+                <span className={`severity-indicator severity-${result.severity.toLowerCase()}`}>
+                  <i />
                   {result.severity === "HIGH"
-                    ? "High Risk Alert"
+                    ? "High risk"
                     : result.severity === "MEDIUM"
-                    ? "Caution Advised"
-                    : "Standard Message"}
+                    ? "Needs caution"
+                    : "Looks routine"}
                 </span>
                 {result.category && (
-                  <span className="result-category-badge">
-                    {formatCategory(result.category)}
-                  </span>
+                  <span className="category-label">{formatCategory(result.category)}</span>
                 )}
               </div>
-              <h1 className="result-title">
-                {result.headline || "Here’s what to do next."}
-              </h1>
-              <p className="result-subtitle">
-                {result.what_this_is || "Take a breath. Review these steps before responding or giving any personal information."}
-              </p>
-
-              {result.signals && result.signals.length > 0 && (
-                <div className="result-signals">
-                  <span className="signals-label">Detected warning signs</span>
-                  <div className="signals-chips">
-                    {result.signals.map((sig, idx) => (
-                      <span key={idx} className="signal-chip">
-                        {sig}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </header>
-
-            <div className="result-cards">
-              <HoldOffCard advice={result.hold_off || result.what_to_do_next || ""} />
-              {result.what_to_do_next && result.hold_off && result.what_to_do_next !== result.hold_off && (
-                <div className="steps-card">
-                  <h2 className="steps-title">Recommended next steps</h2>
-                  <p className="steps-text">{result.what_to_do_next}</p>
-                </div>
-              )}
-              <AlternativeCard action={result.safe_alternative} />
-              <HotlineButton
-                country={result.country || selectedCountry}
-                hotlineName={result.hotline_name}
-                phoneNumber={result.hotline_phone}
-                officialUrl={result.hotline_url}
-              />
             </div>
 
-            <div className="result-reset">
-              <Button
-                variant="secondary"
-                size="large"
-                onClick={handleReset}
-                fullWidth
-              >
-                <RotateCcw size={18} aria-hidden="true" />
-                <span>Check another message</span>
-              </Button>
+            <div className="result-grid">
+              <div className="result-main">
+                <header className="result-header">
+                  <h1 className="result-title">
+                    {result.headline || "Here is what to do next."}
+                  </h1>
+                  <p className="result-subtitle">
+                    {result.what_this_is || "Review these steps before responding or sharing personal details."}
+                  </p>
+                </header>
+
+                <HoldOffCard
+                  advice={result.hold_off || result.what_to_do_next || ""}
+                  severity={result.severity}
+                />
+
+                {result.what_to_do_next && result.hold_off && result.what_to_do_next !== result.hold_off && (
+                  <div className="steps-card">
+                    <span className="section-kicker">NEXT STEPS</span>
+                    <h2 className="steps-title">Recommended next steps</h2>
+                    <p className="steps-text">{result.what_to_do_next}</p>
+                  </div>
+                )}
+
+                <AlternativeCard action={result.safe_alternative} />
+
+                {result.signals && result.signals.length > 0 && (
+                  <div className="signals-panel">
+                    <div className="signals-head">
+                      <span>WHY THIS WAS FLAGGED</span>
+                      <span>{result.signals.length} signal{result.signals.length > 1 ? "s" : ""}</span>
+                    </div>
+                    <ul className="signals-list">
+                      {result.signals.map((sig, idx) => (
+                        <li key={idx}>{sig}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <aside className="result-rail">
+                <HotlineButton
+                  country={result.country || selectedCountry}
+                  hotlineName={result.hotline_name}
+                  phoneNumber={result.hotline_phone}
+                  officialUrl={result.hotline_url}
+                />
+
+                <div className="share-panel">
+                  <span className="rail-kicker">ASK FAMILY FOR A SECOND OPINION</span>
+                  <p>Share this summary with a family member before taking action.</p>
+                  <div className="share-actions">
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(buildShareText(result))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="share-wa-btn"
+                    >
+                      <Share2 size={15} aria-hidden="true" />
+                      <span>Share on WhatsApp</span>
+                    </a>
+                    <button type="button" className="copy-summary-btn" onClick={handleCopySummary}>
+                      {copiedSummary ? <Check size={15} /> : <Copy size={15} />}
+                      <span>{copiedSummary ? "Copied" : "Copy text"}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {checkedSnippet && (
+                  <div className="snippet-panel">
+                    <span className="rail-kicker">MESSAGE CHECKED</span>
+                    <p className="snippet-text">{checkedSnippet}</p>
+                  </div>
+                )}
+              </aside>
             </div>
           </div>
         )}
@@ -396,226 +528,514 @@ export default function SeniorPage() {
           width: 100%;
         }
 
-        .workbench { display:grid; gap:35px; max-width:1250px; margin:4px auto 0; }
-        .page-intro { display:flex; justify-content:space-between; align-items:end; gap:24px; padding:0 1px 25px; border-bottom:1px solid var(--border-light); }
-        .page-kicker { margin:0 0 10px; color:var(--text-subtle); font:600 12px/1 var(--font-mono); letter-spacing:.12em; }
-        .page-intro h1 { margin:0; color:var(--text-main); font-size:clamp(30px,3.5vw,43px); line-height:1.12; letter-spacing:-.045em; font-weight:650; }
-        .page-description { margin:10px 0 0; color:var(--text-muted); font-size:16px; }
-        .region-control { display:grid; gap:8px; color:var(--text-subtle); font-size:13px; }
-        .gallery-section { display:grid; gap:17px; }
-        .section-heading { display:flex; align-items:end; justify-content:space-between; gap:18px; }
-        .section-heading h2 { margin:0; color:var(--text-main); font-size:21px; font-weight:620; letter-spacing:-.025em; }
-        .section-heading p { margin:5px 0 0; color:var(--text-muted); font-size:14px; }
-        .section-count { color:var(--text-subtle); font:12px var(--font-mono); }
-        .mode-gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-        .mode-card { display:grid; grid-template-rows:auto 132px auto auto; gap:13px; padding:15px; text-align:left; color:var(--text-main); background:var(--gallery-card); border:1px solid var(--border-light); border-radius:var(--radius-md); cursor:pointer; transition:border-color .16s,background .16s,transform .16s; }
-        .mode-card:hover { border-color:var(--border-medium); transform:translateY(-2px); }
-        .mode-selected { border-color:var(--color-primary); box-shadow:inset 0 0 0 1px var(--color-primary); }
-        .mode-card-head { display:flex; align-items:center; justify-content:space-between; }
-        .mode-icon { display:grid; place-items:center; width:30px; height:30px; border:1px solid var(--border-light); border-radius:7px; color:var(--text-muted); }
-        .mode-selected .mode-icon { color:var(--color-primary); border-color:var(--color-primary); }
-        .mode-index { color:var(--text-subtle); font:11px var(--font-mono); }
-        .mode-preview { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; min-width:0; border-radius:6px; background:var(--preview-bg); color:var(--preview-ink); }
-        .upload-preview { justify-content:space-between; flex-direction:column; padding:14px; background:var(--preview-bg); border:1px dashed var(--preview-border); }
-        .preview-file { display:flex; align-items:center; gap:8px; font-size:13px; }
-        .preview-action { display:flex; align-items:center; justify-content:space-between; width:100%; padding:8px 10px; border-radius:5px; background:var(--preview-action-bg); color:var(--preview-action-ink); font-size:12px; }
-        .text-preview { justify-content:flex-start; align-items:flex-start; padding:18px; border:1px solid var(--preview-border); }
-        .preview-lines { display:grid; gap:9px; width:82%; }
-        .preview-lines i { display:block; width:100%; height:5px; border-radius:5px; background:var(--preview-line); }
-        .preview-lines i:nth-child(2) { width:72%; }.preview-lines i:nth-child(3) { width:48%; }
-        .preview-cursor { position:absolute; left:calc(18px + 48%); top:56px; height:14px; width:1px; background:var(--color-primary); }
-        .sample-preview { flex-direction:column; align-items:flex-end; justify-content:center; gap:8px; padding:16px; background:var(--preview-bg); }
-        .sample-bubble { max-width:91%; padding:10px 12px; border-radius:10px 10px 2px 10px; background:var(--sample-bubble); color:var(--sample-ink); font-size:12px; line-height:1.45; }
-        .sample-time { color:var(--text-subtle); font-size:10px; }
-        .mode-card-title { font-size:16px; font-weight:620; letter-spacing:-.015em; }
-        .mode-card-copy { color:var(--text-muted); font-size:13px; line-height:1.45; }
-        .active-workspace { overflow:hidden; background:var(--work-card); border:1px solid var(--border-light); border-radius:var(--radius-md); }
-        .active-workspace-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:19px 21px; border-bottom:1px solid var(--border-light); }
-        .active-workspace-heading > div { display:flex; align-items:center; gap:13px; }
-        .workspace-index { display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--border-light); border-radius:7px; color:var(--color-primary); font:12px var(--font-mono); }
-        .active-workspace-heading h2 { margin:0; font-size:17px; font-weight:620; }
-        .active-workspace-heading p { margin:4px 0 0; color:var(--text-muted); font-size:13px; }
-        
-        .privacy-dot { width:7px; height:7px; border-radius:50%; background:#73b54a; }
-        .workspace-body { display:flex; flex-direction:column; gap:20px; padding:21px; }
-        .input-pane { display:flex; flex-direction:column; gap:17px; }
-        .workspace-submit { margin-top:2px; }
-        .privacy-line { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--text-muted); font-size:13px; }
-        .privacy-separator { color:var(--text-subtle); }
+        .workbench {
+          display: grid;
+          gap: 28px;
+          max-width: 1200px;
+          margin: 4px auto 0;
+        }
 
-        .result-layout {
-          max-width: 1000px;
-          margin: 20px auto 0;
+        .page-intro {
           display: flex;
-          flex-direction: column;
+          justify-content: space-between;
+          align-items: flex-end;
           gap: 24px;
+          padding: 0 0 22px;
+          border-bottom: 1px solid var(--border-light);
         }
 
-        .result-header {
-          text-align: left;
+        .page-kicker {
+          margin: 0 0 8px;
+          color: var(--text-muted);
+          font: 600 11px/1 var(--font-mono);
+          letter-spacing: 0.12em;
         }
 
-        .result-badge-row {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex-wrap: wrap;
-          margin-bottom: 8px;
-        }
-
-        .result-eyebrow {
-          display: inline-flex;
-          align-items: center;
-          font-size: 0.76rem;
-          font-weight: 750;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-          padding: 4px 10px;
-          border-radius: 999px;
-          background: var(--color-danger-subtle);
-          color: var(--color-danger);
-        }
-
-        .result-eyebrow.medium {
-          background: var(--color-accent-subtle);
-          color: var(--color-accent);
-        }
-
-        .result-eyebrow.low {
-          background: var(--color-safe-subtle);
-          color: var(--color-safe);
-        }
-
-        .result-category-badge {
-          display: inline-flex;
-          align-items: center;
-          font-size: 0.76rem;
+        .page-intro h1 {
+          margin: 0;
+          color: var(--text-main);
+          font-size: clamp(28px, 3.4vw, 40px);
+          line-height: 1.1;
+          letter-spacing: -0.03em;
           font-weight: 650;
-          letter-spacing: 0.04em;
-          padding: 4px 10px;
-          border-radius: 999px;
-          background: var(--border-light);
+        }
+
+        .page-description {
+          margin: 8px 0 0;
           color: var(--text-muted);
+          font-size: 15px;
         }
 
-        .result-title {
-          font-size: clamp(2.2rem, 4vw, 3.2rem);
-          font-weight: 850;
-          letter-spacing: -0.04em;
-          color: var(--text-main);
-          margin-top: 4px;
-        }
-
-        .result-subtitle {
-          font-size: 1.1rem;
+        .region-control {
+          display: grid;
+          gap: 6px;
           color: var(--text-muted);
-          margin-top: 6px;
+          font-size: 12px;
+          font-weight: 550;
         }
 
-        .result-signals {
-          margin-top: 14px;
+        .workbench-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.75fr);
+          gap: 24px;
+          align-items: start;
+        }
+
+        .active-workspace {
+          overflow: hidden;
+          background: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+        }
+
+        .tab-strip {
           display: flex;
-          flex-direction: column;
-          gap: 8px;
+          align-items: stretch;
+          border-bottom: 1px solid var(--border-light);
+          background: var(--chrome-bg);
+          overflow-x: auto;
         }
 
-        .signals-label {
-          font-size: 0.74rem;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-          color: var(--text-subtle);
-        }
-
-        .signals-chips {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-        }
-
-        .signal-chip {
+        .tab-item {
           display: inline-flex;
           align-items: center;
-          font-size: 0.84rem;
-          font-weight: 550;
-          line-height: 1.4;
-          padding: 5px 11px;
-          border-radius: 6px;
-          background: var(--warning-bg);
-          border: 1px solid var(--warning-border);
-          color: var(--text-main);
-        }
-
-        .steps-card {
-          background-color: var(--work-card);
-          border: 1px solid var(--border-light);
-          border-radius: var(--radius-lg);
-          padding: 24px;
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-          box-shadow: var(--shadow-sm);
-        }
-
-        .steps-title {
-          font-size: 1.2rem;
-          font-weight: 700;
-          color: var(--text-main);
-          letter-spacing: -0.01em;
-          margin: 0;
-        }
-
-        .steps-text {
-          font-size: 1.05rem;
-          line-height: 1.7;
+          gap: 8px;
+          min-height: 52px;
+          padding: 0 18px;
+          border: 0;
+          border-bottom: 2px solid transparent;
+          background: transparent;
           color: var(--text-muted);
-          font-weight: 500;
-          white-space: pre-line;
-          margin: 0;
+          font-size: 14px;
+          font-weight: 560;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
         }
 
-        .result-cards {
+        .tab-item:hover {
+          color: var(--text-main);
+          background: var(--bg-muted);
+        }
+
+        .tab-active {
+          color: var(--text-main);
+          background: var(--gallery-card);
+          border-bottom-color: var(--color-primary);
+          font-weight: 640;
+        }
+
+        .tab-active :global(svg) {
+          color: var(--color-primary);
+        }
+
+        .workspace-body {
           display: flex;
           flex-direction: column;
-          gap: 20px;
+          gap: 18px;
+          padding: 20px;
         }
 
-        .result-reset {
-          margin-top: 12px;
-        }
-
-        .page-active {
-          min-height: 70vh;
-        }
-
-        .check-footer-tools {
+        .input-pane {
           display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-wrap: wrap;
+          flex-direction: column;
           gap: 16px;
         }
 
-        .check-footer-tools :global(.history-wrapper) {
+        .workspace-submit {
+          margin-top: 2px;
+        }
+
+        .workspace-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 12px;
+          padding: 12px 20px;
+          border-top: 1px solid var(--border-light);
+          background: var(--bg-muted);
+        }
+
+        .privacy-note {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          color: var(--text-muted);
+          font-size: 12px;
+        }
+
+        .privacy-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #5d8c27;
+        }
+
+        .footer-actions {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+
+        .footer-actions :global(.history-wrapper) {
           margin-top: 0;
+        }
+
+        .footer-actions :global(.history-toggle-btn) {
+          padding: 6px 8px;
+          font-size: 13px;
         }
 
         .pair-trigger-btn {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
+          gap: 6px;
           background: none;
           border: none;
           color: var(--text-muted);
-          font-size: 0.95rem;
+          font-size: 13px;
           font-weight: 600;
           cursor: pointer;
-          padding: 8px 12px;
+          padding: 6px 8px;
           border-radius: var(--radius-sm);
         }
 
         .pair-trigger-btn:hover {
           color: var(--color-primary);
+        }
+
+        .guide-rail {
+          display: grid;
+          gap: 16px;
+        }
+
+        .guide-block,
+        .guide-helpline-box {
+          padding: 18px;
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+          background: var(--gallery-card);
+        }
+
+        .guide-helpline-box {
+          background: var(--bg-muted);
+        }
+
+        .guide-kicker {
+          font: 600 10px var(--font-mono);
+          letter-spacing: 0.1em;
+          color: var(--text-muted);
+          margin: 0 0 6px;
+        }
+
+        .guide-block h2 {
+          font-size: 16px;
+          font-weight: 640;
+          margin: 0 0 12px;
+          color: var(--text-main);
+        }
+
+        .flags-list {
+          list-style: none;
+          display: grid;
+          gap: 0;
+        }
+
+        .flags-list li {
+          padding: 10px 0;
+          border-top: 1px solid var(--border-light);
+        }
+
+        .flags-list strong {
+          display: block;
+          font-size: 13px;
+          font-weight: 620;
+          color: var(--text-main);
+        }
+
+        .flags-list p {
+          margin-top: 3px;
+          font-size: 12px;
+          line-height: 1.45;
+          color: var(--text-muted);
+        }
+
+        .helpline-stat {
+          display: flex;
+          align-items: baseline;
+          gap: 10px;
+          margin: 6px 0 8px;
+        }
+
+        .helpline-stat strong {
+          font: 700 22px var(--font-mono);
+          color: var(--color-primary);
+        }
+
+        .helpline-stat span {
+          font-size: 13px;
+          font-weight: 560;
+          color: var(--text-main);
+        }
+
+        .helpline-sub {
+          font-size: 12px;
+          line-height: 1.5;
+          color: var(--text-muted);
+        }
+
+        .helpline-sub a {
+          color: var(--color-primary);
+          text-decoration: underline;
+        }
+
+        .result-layout {
+          max-width: 1120px;
+          margin: 4px auto 0;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .result-topbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 12px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid var(--border-light);
+        }
+
+        .back-link-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          min-height: 40px;
+          padding: 0 12px;
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          background: var(--gallery-card);
+          color: var(--text-main);
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .back-link-btn:hover {
+          border-color: var(--border-medium);
+        }
+
+        .verdict-meta {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          font-size: 13px;
+        }
+
+        .severity-indicator {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          font-weight: 650;
+          color: var(--text-main);
+        }
+
+        .severity-indicator i {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+        }
+
+        .severity-high i {
+          background: var(--color-danger-border);
+        }
+
+        .severity-medium i {
+          background: var(--color-accent-border);
+        }
+
+        .severity-low i {
+          background: var(--color-safe-border);
+        }
+
+        .category-label {
+          color: var(--text-muted);
+          padding-left: 12px;
+          border-left: 1px solid var(--border-light);
+          font-weight: 550;
+        }
+
+        .result-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.75fr);
+          gap: 22px;
+          align-items: start;
+        }
+
+        .result-main {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+
+        .result-header {
+          padding-bottom: 4px;
+        }
+
+        .result-title {
+          font-size: clamp(24px, 2.8vw, 32px);
+          font-weight: 650;
+          line-height: 1.15;
+          letter-spacing: -0.025em;
+          color: var(--text-main);
+          margin: 0;
+        }
+
+        .result-subtitle {
+          font-size: 15px;
+          line-height: 1.55;
+          color: var(--text-muted);
+          margin-top: 8px;
+        }
+
+        .steps-card {
+          background-color: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+          padding: 18px 20px;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .section-kicker,
+        .rail-kicker {
+          font: 600 10px var(--font-mono);
+          letter-spacing: 0.1em;
+          color: var(--text-muted);
+        }
+
+        .steps-title {
+          font-size: 16px;
+          font-weight: 640;
+          color: var(--text-main);
+          margin: 0;
+        }
+
+        .steps-text {
+          font-size: 14px;
+          line-height: 1.65;
+          color: var(--text-muted);
+          white-space: pre-line;
+          margin: 2px 0 0;
+        }
+
+        .signals-panel {
+          background: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+          overflow: hidden;
+        }
+
+        .signals-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 11px 16px;
+          background: var(--chrome-bg);
+          border-bottom: 1px solid var(--border-light);
+          font: 600 10px var(--font-mono);
+          letter-spacing: 0.08em;
+          color: var(--text-muted);
+        }
+
+        .signals-list {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+        }
+
+        .signals-list li {
+          padding: 11px 16px;
+          font-size: 13px;
+          line-height: 1.45;
+          color: var(--text-main);
+          border-bottom: 1px solid var(--border-light);
+        }
+
+        .signals-list li:last-child {
+          border-bottom: 0;
+        }
+
+        .result-rail {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+
+        .share-panel,
+        .snippet-panel {
+          background: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+          padding: 16px 18px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .share-panel p {
+          font-size: 13px;
+          line-height: 1.45;
+          color: var(--text-muted);
+        }
+
+        .share-actions {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 8px;
+          margin-top: 4px;
+        }
+
+        .share-wa-btn,
+        .copy-summary-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          min-height: 40px;
+          padding: 0 12px;
+          border-radius: var(--radius-sm);
+          border: 1px solid var(--border-light);
+          background: var(--bg-muted);
+          color: var(--text-main);
+          font-size: 13px;
+          font-weight: 600;
+          text-decoration: none;
+          cursor: pointer;
+        }
+
+        .share-wa-btn:hover,
+        .copy-summary-btn:hover {
+          border-color: var(--color-primary);
+          color: var(--color-primary);
+        }
+
+        .snippet-text {
+          font-size: 12px;
+          line-height: 1.5;
+          color: var(--text-muted);
+          overflow-wrap: anywhere;
+          max-height: 140px;
+          overflow-y: auto;
+        }
+
+        .page-active {
+          min-height: 70vh;
         }
 
         .pair-modal-overlay {
@@ -661,8 +1081,28 @@ export default function SeniorPage() {
           color: var(--text-main);
         }
 
-        @media (max-width: 900px) { .mode-gallery { gap:11px; }.mode-card { padding:12px; }.mode-card-copy { font-size:12px; } }
-        @media (max-width: 800px) { .workbench { gap:27px; }.page-intro { align-items:flex-start; flex-direction:column; }.region-control { width:100%; grid-template-columns:1fr auto; align-items:center; }.mode-gallery { grid-template-columns:1fr; }.mode-card { grid-template-columns:35px minmax(100px,.7fr) 1.4fr; grid-template-rows:auto auto; align-items:center; gap:5px 12px; }.mode-card-head { grid-row:1 / 3; align-self:start; }.mode-index { display:none; }.mode-preview { grid-row:1 / 3; grid-column:2; height:88px; }.mode-card-title,.mode-card-copy { grid-column:3; }.mode-card-title { align-self:end; }.mode-card-copy { align-self:start; }.active-workspace-heading { align-items:flex-start; }.workspace-body { padding:15px; }.privacy-line { flex-wrap:wrap; font-size:12px; } }
+        @media (max-width: 960px) {
+          .workbench-grid,
+          .result-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 720px) {
+          .page-intro {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+          .workspace-body {
+            padding: 16px;
+          }
+          .workspace-footer {
+            padding: 12px 16px;
+          }
+          .share-actions {
+            grid-template-columns: 1fr;
+          }
+        }
       `}</style>
     </Shell>
   );

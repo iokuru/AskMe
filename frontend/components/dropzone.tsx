@@ -181,28 +181,26 @@ export function Dropzone({ onFileSelect, onTextPaste, disabled = false }: Dropzo
 
       <style jsx>{`
         .dropzone-box {
-          border: 1.5px dashed var(--border-medium);
-          border-radius: var(--radius-lg);
-          background-color: var(--surface-translucent);
-          backdrop-filter: blur(8px);
-          padding: 32px 20px 28px;
+          border: 1px dashed var(--border-medium);
+          border-radius: var(--radius-md);
+          background-color: var(--gallery-card);
+          padding: 28px 20px 24px;
           text-align: center;
           cursor: default;
-          transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+          transition: border-color 140ms ease, background-color 140ms ease;
           user-select: none;
         }
 
         .dropzone-box:hover:not(.dropzone-disabled),
         .dropzone-box:focus-within {
-          border-color: var(--color-primary);
+          border-color: var(--text-main);
           background-color: var(--surface-raised);
-          box-shadow: 0 0 20px rgba(16, 185, 129, 0.08);
         }
 
         .dropzone-active {
           border-color: var(--color-primary);
+          border-style: solid;
           background-color: var(--bg-secondary);
-          box-shadow: 0 0 24px rgba(16, 185, 129, 0.15);
         }
 
         .dropzone-disabled {
@@ -214,32 +212,33 @@ export function Dropzone({ onFileSelect, onTextPaste, disabled = false }: Dropzo
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 12px;
+          gap: 10px;
         }
 
         .dropzone-icon {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 48px;
-          height: 48px;
-          border-radius: var(--radius-full);
-          background: var(--surface-raised);
+          width: 40px;
+          height: 40px;
+          border-radius: var(--radius-sm);
+          background: var(--bg-muted);
           border: 1px solid var(--border-light);
-          color: var(--color-primary);
+          color: var(--text-main);
         }
 
         .dropzone-primary-text {
-          font-size: 1.12rem;
-          font-weight: 700;
+          font-size: 1.02rem;
+          font-weight: 600;
           color: var(--text-main);
           letter-spacing: -0.015em;
-          margin-bottom: 4px;
+          margin-bottom: 2px;
         }
 
         .dropzone-secondary-text {
-          font-size: 0.88rem;
+          font-size: 0.84rem;
           color: var(--text-muted);
+          font-family: var(--font-mono);
         }
 
         .dropzone-actions {
@@ -247,55 +246,53 @@ export function Dropzone({ onFileSelect, onTextPaste, disabled = false }: Dropzo
           display: flex;
           justify-content: center;
           flex-wrap: wrap;
-          gap: 10px;
+          gap: 8px;
         }
 
         .dropzone-select-btn {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          padding: 9px 18px;
-          min-height: 42px;
+          padding: 8px 16px;
+          min-height: 40px;
           border: 1px solid var(--color-primary);
-          border-radius: var(--radius-full);
+          border-radius: var(--radius-sm);
           background: var(--color-primary);
-          color: #ffffff;
-          font-size: 0.94rem;
-          font-weight: 650;
+          color: var(--button-on-primary);
+          font-size: 0.9rem;
+          font-weight: 600;
           cursor: pointer;
-          transition: background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
-          box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+          transition: opacity 140ms ease;
         }
 
         .dropzone-select-btn:hover:not(:disabled) {
-          background: var(--color-primary-hover);
-          transform: translateY(-1px);
+          opacity: 0.9;
         }
 
         .dropzone-camera-btn {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          padding: 9px 18px;
-          border-radius: var(--radius-full);
+          gap: 7px;
+          padding: 8px 16px;
+          border-radius: var(--radius-sm);
           background-color: var(--surface-raised);
           color: var(--text-main);
           font-weight: 600;
-          font-size: 0.94rem;
+          font-size: 0.9rem;
           border: 1px solid var(--border-light);
           cursor: pointer;
-          min-height: 42px;
+          min-height: 40px;
           transition: background-color 140ms ease, border-color 140ms ease;
         }
 
         .dropzone-camera-btn:hover:not(:disabled) {
           background-color: var(--bg-muted);
-          border-color: var(--text-muted);
+          border-color: var(--border-medium);
         }
 
         .dropzone-paste {
           color: var(--text-muted);
-          font-size: 0.86rem;
+          font-size: 0.82rem;
           margin-top: 2px;
         }
 

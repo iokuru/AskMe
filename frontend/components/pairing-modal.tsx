@@ -81,44 +81,46 @@ export function PairingModal({ onClose }: PairingModalProps) {
 
       <style jsx>{`
         .pairing-card {
-          background-color: var(--bg-card);
-          border: 1.5px solid var(--border-light);
-          border-radius: var(--radius-lg);
-          padding: 24px;
+          background-color: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+          padding: 20px;
           display: flex;
           flex-direction: column;
-          gap: 16px;
+          gap: 14px;
         }
 
         .pairing-header {
           display: flex;
           align-items: flex-start;
-          gap: 14px;
+          gap: 12px;
         }
 
         .pairing-icon {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 44px;
-          height: 44px;
-          border-radius: var(--radius-md);
-          background-color: var(--bg-secondary);
-          color: var(--color-primary);
+          width: 36px;
+          height: 36px;
+          border-radius: var(--radius-sm);
+          background-color: var(--bg-muted);
+          border: 1px solid var(--border-light);
+          color: var(--text-main);
           flex-shrink: 0;
         }
 
         .pairing-title {
-          font-size: 1.25rem;
-          font-weight: 700;
+          font-size: 1.08rem;
+          font-weight: 650;
+          letter-spacing: -0.015em;
           color: var(--text-main);
-          margin-bottom: 4px;
+          margin-bottom: 3px;
         }
 
         .pairing-subtitle {
-          font-size: 0.98rem;
+          font-size: 0.9rem;
           color: var(--text-muted);
-          line-height: 1.4;
+          line-height: 1.45;
         }
 
         .pairing-form {

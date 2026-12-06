@@ -11,69 +11,68 @@ export function FailureCard({ errorMessage, onRetry }: FailureCardProps) {
   return (
     <div className="failure-card" role="alert">
       <div className="failure-header">
-        <span className="failure-icon" aria-hidden="true">
-          <AlertCircle size={28} strokeWidth={2.4} />
+        <span className="failure-kicker">
+          <AlertCircle size={15} strokeWidth={2} aria-hidden="true" />
+          <span>CHECK FAILED</span>
         </span>
-        <div>
-          <h2 className="failure-title">Could not complete check</h2>
-          <p className="failure-desc">
-            {errorMessage || "We ran into an issue checking this screenshot. Please try again."}
-          </p>
-        </div>
+        <h2 className="failure-title">Could not complete check</h2>
+        <p className="failure-desc">
+          {errorMessage || "We ran into an issue checking this screenshot. Please try again."}
+        </p>
       </div>
 
       <div className="failure-actions">
         <Button variant="outline" onClick={onRetry}>
-          <RotateCcw size={18} aria-hidden="true" />
+          <RotateCcw size={16} aria-hidden="true" />
           <span>Try again</span>
         </Button>
       </div>
 
       <style jsx>{`
         .failure-card {
-          background-color: var(--color-danger-subtle);
-          border: 2px solid var(--color-danger);
-          border-radius: var(--radius-lg);
-          padding: 24px;
+          background-color: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-left: 3px solid var(--color-danger-border);
+          border-radius: var(--radius-md);
+          padding: 20px;
           display: flex;
           flex-direction: column;
-          gap: 16px;
+          gap: 14px;
         }
 
         .failure-header {
           display: flex;
-          align-items: flex-start;
-          gap: 14px;
+          flex-direction: column;
+          gap: 6px;
         }
 
-        .failure-icon {
+        .failure-kicker {
           display: inline-flex;
           align-items: center;
-          justify-content: center;
-          width: 44px;
-          height: 44px;
-          border-radius: var(--radius-md);
-          background-color: var(--danger-bg);
-          color: var(--color-danger);
-          flex-shrink: 0;
+          gap: 6px;
+          font-family: var(--font-mono);
+          font-size: 0.72rem;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          color: var(--danger-title);
         }
 
         .failure-title {
-          font-size: 1.3rem;
-          font-weight: 700;
-          color: var(--danger-title);
-          margin-bottom: 4px;
+          font-size: 1.08rem;
+          font-weight: 650;
+          color: var(--text-main);
+          letter-spacing: -0.015em;
         }
 
         .failure-desc {
-          font-size: 1.05rem;
-          color: var(--text-main);
+          font-size: 0.94rem;
+          color: var(--text-muted);
           line-height: 1.5;
         }
 
         .failure-actions {
           display: flex;
-          gap: 12px;
+          gap: 10px;
         }
       `}</style>
     </div>

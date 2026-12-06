@@ -45,38 +45,38 @@ export function ProgressCard({ phase }: ProgressCardProps) {
 
       <style jsx>{`
         .progress-card {
-          background-color: var(--bg-card);
+          background-color: var(--gallery-card);
           border: 1px solid var(--border-light);
-          border-radius: var(--radius-lg);
-          padding: 48px 24px;
+          border-radius: var(--radius-md);
+          padding: 40px 24px;
           display: flex;
           flex-direction: column;
           align-items: center;
           text-align: center;
-          gap: 20px;
-          box-shadow: var(--shadow-sm);
-          max-width: 580px;
-          margin: 30px auto;
+          gap: 16px;
+          max-width: 560px;
+          margin: 24px auto;
         }
 
         .progress-spinner {
           display: grid;
           place-items: center;
-          color: var(--color-primary);
+          color: var(--text-main);
           animation: spin 1s linear infinite;
         }
 
         .progress-title {
-          font-size: 1.4rem;
-          font-weight: 700;
+          font-size: 1.15rem;
+          font-weight: 650;
           color: var(--text-main);
-          margin-bottom: 8px;
+          letter-spacing: -0.015em;
+          margin-bottom: 6px;
         }
 
         .progress-sub {
-          font-size: 1.05rem;
+          font-size: 0.95rem;
           color: var(--text-muted);
-          max-width: 480px;
+          max-width: 440px;
           margin: 0 auto;
           line-height: 1.5;
         }

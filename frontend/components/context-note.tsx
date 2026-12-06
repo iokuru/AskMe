@@ -21,8 +21,8 @@ export function ContextNote({ value, onChange, disabled = false, mode = "paste" 
         onChange={(e) => onChange(e.target.value)}
         placeholder={
           isPaste
-            ? "Paste the text or link you received. Leave out personal account numbers."
-            : "For example: 'They said my account is suspended and asked me to buy gift cards.'"
+            ? "Paste the SMS, WhatsApp message, or UPI payment link. Leave out personal account numbers."
+            : "For example: 'They claimed to be from Mumbai Crime Branch and asked me to join a video call.'"
         }
         disabled={disabled}
         rows={isPaste ? 4 : 3}
