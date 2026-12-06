@@ -412,12 +412,12 @@ export default function CaregiverPage() {
               </div>
 
               <div className="caregiver-header-actions">
-                <Button variant="primary" size="default" onClick={() => setShowInviteModal(true)}>
-                  <Plus size={16} aria-hidden="true" />
+                <Button variant="primary" size="small" onClick={() => setShowInviteModal(true)}>
+                  <Plus size={15} aria-hidden="true" />
                   <span>Create invite</span>
                 </Button>
-                <Button variant="outline" size="default" onClick={handleSignOut}>
-                  <LogOut size={16} aria-hidden="true" />
+                <Button variant="outline" size="small" onClick={handleSignOut}>
+                  <LogOut size={15} aria-hidden="true" />
                   <span>Sign out</span>
                 </Button>
               </div>
@@ -880,14 +880,9 @@ export default function CaregiverPage() {
             align-items: stretch;
           }
           .caregiver-header-actions {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            width: 100%;
-          }
-          .caregiver-header-actions :global(button) {
-            white-space: nowrap;
-            padding-inline: 10px;
-            font-size: 13px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
           }
           .stats-strip {
             grid-template-columns: 1fr;
@@ -902,13 +897,6 @@ export default function CaregiverPage() {
           .filter-bar {
             flex-direction: column;
             align-items: stretch;
-          }
-          .status-tabs {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-          .tab-btn {
-            border-bottom: 1px solid var(--border-light);
           }
           .search-box {
             width: 100%;

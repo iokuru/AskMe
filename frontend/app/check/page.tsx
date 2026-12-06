@@ -513,7 +513,6 @@ export default function SeniorPage() {
 
                 {result.what_to_do_next && result.hold_off && result.what_to_do_next !== result.hold_off && (
                   <div className="steps-card">
-                    <span className="section-kicker">NEXT STEPS</span>
                     <h2 className="steps-title">Recommended next steps</h2>
                     <p className="steps-text">{result.what_to_do_next}</p>
                   </div>
