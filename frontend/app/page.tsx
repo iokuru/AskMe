@@ -34,37 +34,40 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="hero-art" aria-label="Example text message history">
+          <div className="hero-art" aria-label="Sample suspicious SMS inspection">
             <div className="art-topline">
-              <span className="art-caption">INCOMING MESSAGE</span>
-              <span className="art-time">11:42</span>
+              <span className="art-caption">SAMPLE CHECK</span>
+              <span className="art-time">SMS · 11:42</span>
             </div>
             <div className="message-window">
               <div className="window-header">
-                <span className="window-avatar">D</span>
+                <span className="window-avatar" aria-hidden="true">
+                  <MessageSquareText size={16} />
+                </span>
                 <div className="window-meta">
                   <div className="window-title-row">
-                    <strong>Delivery update</strong>
+                    <strong>India Post</strong>
                     <span className="sample-badge">Example</span>
                   </div>
-                  <small>Text message · today</small>
+                  <small>VM-INDPST · Unknown sender</small>
                 </div>
               </div>
-              <div className="conversation" aria-label="Conversation history about a suspicious parcel fee">
-                <div className="conversation-turn incoming">
-                  <span className="turn-label">DELIVERY UPDATE · 11:42</span>
-                  <p className="chat-bubble incoming-bubble">
-                    Your parcel is on hold. Pay a small redelivery fee to receive it today.<br />
-                    <span>Track delivery: parcel-update.example</span>
-                  </p>
+              <div className="message-excerpt" aria-label="Sample suspicious parcel SMS">
+                <p>
+                  India Post: Your parcel is on hold due to incomplete address and unpaid{" "}
+                  <span className="excerpt-flag">Rs 25</span> redelivery fee. Update address at{" "}
+                  <span className="excerpt-flag">bit.ly/indpost-pkg</span> within{" "}
+                  <span className="excerpt-flag">12 hours</span>.
+                </p>
+              </div>
+              <div className="verdict-rows">
+                <div className="verdict-row">
+                  <span className="verdict-kicker verdict-warn">FLAGGED</span>
+                  <span className="verdict-text">Shortened payment link and urgent fee demand</span>
                 </div>
-                <div className="conversation-turn outgoing">
-                  <span className="turn-label">YOU · 11:43</span>
-                  <p className="chat-bubble outgoing-bubble">Why is a redelivery fee required? I already paid for delivery.</p>
-                </div>
-                <div className="conversation-turn incoming">
-                  <span className="turn-label">DELIVERY UPDATE · 11:44</span>
-                  <p className="chat-bubble incoming-bubble">Pay within 30 minutes or the parcel will be returned.</p>
+                <div className="verdict-row">
+                  <span className="verdict-kicker verdict-safe">NEXT STEP</span>
+                  <span className="verdict-text">Track directly on indiapost.gov.in instead</span>
                 </div>
               </div>
             </div>
@@ -73,7 +76,7 @@ export default function HomePage() {
                 <span>Check this example</span>
                 <ArrowRight size={13} />
               </Link>
-              <span>Sample message</span>
+              <span>India · 1930</span>
             </div>
           </div>
         </section>
@@ -126,33 +129,32 @@ export default function HomePage() {
         .hero-trust { display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:20px; color:var(--text-muted); font-size:13px; font-weight:520; }
         .trust-item { display:inline-flex; align-items:center; gap:8px; max-width:100%; }
         .trust-check { display:grid; place-items:center; width:18px; height:18px; flex:none; border-radius:50%; color:#ffffff; background:#5d8c27; }
-        .hero-art { position:relative; min-height:450px; padding:8px 0 16px 28px; border-left:1px solid var(--border-light); font-family:var(--font-sans)!important; }
-        .hero-art * { font-family:var(--font-sans)!important; }
-        .art-topline { display:flex; justify-content:space-between; align-items:center; color:var(--text-main); font-size:13px; font-weight:600; letter-spacing:0; }
-        .art-caption { color:var(--text-main); font-size:12px; font-weight:620; letter-spacing:0; }
-        .art-time { color:var(--text-muted); font-size:13px; font-weight:520; letter-spacing:0; }
-        .message-window { width:min(100%,430px); margin:18px 0 0 auto; padding:16px; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--gallery-card); box-shadow:0 14px 36px rgba(0,0,0,.08); }
-        .window-header { display:flex; align-items:center; gap:10px; padding:2px 0 13px; border-bottom:1px solid var(--border-light); }
-        .window-meta { display:grid; gap:3px; }
+        .hero-art { position:relative; min-height:0; padding:8px 0 8px 28px; border-left:1px solid var(--border-light); }
+        .art-topline { display:flex; justify-content:space-between; align-items:center; color:var(--text-muted); font:600 10px var(--font-mono); letter-spacing:.12em; }
+        .art-caption { color:var(--text-muted); }
+        .art-time { color:var(--text-muted); font-weight:500; letter-spacing:.06em; }
+        .message-window { width:100%; margin:12px 0 0; padding:16px; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--gallery-card); }
+        .window-header { display:flex; align-items:center; gap:10px; padding:0 0 13px; border-bottom:1px solid var(--border-light); }
+        .window-meta { display:grid; gap:2px; min-width:0; }
         .window-title-row { display:flex; align-items:center; gap:8px; }
-        .window-header strong { font-size:13px; font-weight:620; }
-        .sample-badge { display:inline-block; padding:1px 6px; border-radius:4px; background:var(--bg-muted); border:1px solid var(--border-medium); color:var(--text-main); font-size:10px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
-        .window-header small { color:var(--text-muted); font-size:11px; }
-        .window-avatar { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--bg-muted); color:var(--text-main); font-size:12px; font-weight:650; }
-        .window-dots { margin-left:auto; color:var(--text-muted); letter-spacing:2px; }
-        .conversation { display:grid; gap:13px; padding:18px 0 4px; }
-        .conversation-turn { display:grid; gap:5px; width:90%; }
-        .conversation-turn.incoming { justify-self:start; }
-        .conversation-turn.outgoing { justify-self:end; justify-items:end; }
-        .turn-label { color:var(--text-muted); font-size:11px; line-height:1.3; font-weight:550; letter-spacing:0; }
-        .chat-bubble { width:fit-content; max-width:100%; margin:0; padding:11px 13px; border-radius:var(--radius-md); color:var(--sample-ink); font-size:13px; line-height:1.5; font-weight:450; overflow-wrap:anywhere; }
-        .incoming-bubble { border-bottom-left-radius:3px; background:var(--sample-bubble); }
-        .outgoing-bubble { border-bottom-right-radius:3px; background:var(--outgoing-bubble); color:var(--outgoing-ink); }
-        .incoming-bubble span { display:inline-block; margin-top:7px; color:#354b14; font-size:12px; font-weight:500; text-decoration:underline; text-underline-offset:2px; }
-        .art-index { display:flex; justify-content:space-between; align-items:center; margin-top:14px; color:var(--text-muted); font-size:12px; }
-        :global(.demo-check-link) { display:inline-flex; align-items:center; gap:5px; color:var(--color-primary); font-weight:600; text-decoration:none; }
+        .window-header strong { font-size:13px; font-weight:620; color:var(--text-main); }
+        .sample-badge { display:inline-block; padding:1px 6px; border-radius:4px; background:var(--bg-muted); border:1px solid var(--border-medium); color:var(--text-muted); font:600 9px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; }
+        .window-header small { color:var(--text-muted); font:11px var(--font-mono); }
+        .window-avatar { display:grid; place-items:center; width:31px; height:31px; flex:none; border:1px solid var(--border-light); border-radius:var(--radius-sm); background:var(--bg-muted); color:var(--color-primary); }
+        .message-excerpt { margin-top:14px; padding:14px; border:1px solid var(--border-light); border-radius:var(--radius-sm); background:var(--bg-muted); }
+        .message-excerpt p { margin:0; color:var(--text-main); font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
+        .excerpt-flag { color:var(--color-primary); font:600 12.5px var(--font-mono); border-bottom:1px dashed var(--color-primary); }
+        .verdict-rows { display:grid; margin-top:14px; border-top:1px solid var(--border-light); }
+        .verdict-row { display:grid; grid-template-columns:76px 1fr; align-items:baseline; gap:10px; padding:10px 0 2px; border-bottom:1px solid var(--border-light); }
+        .verdict-row:last-child { border-bottom:0; padding-bottom:0; }
+        .verdict-kicker { font:600 10px var(--font-mono); letter-spacing:.08em; }
+        .verdict-warn { color:var(--danger-title); }
+        .verdict-safe { color:var(--color-primary); }
+        .verdict-text { color:var(--text-muted); font-size:12px; line-height:1.4; }
+        .art-index { display:flex; justify-content:space-between; align-items:center; margin-top:12px; color:var(--text-muted); font:11px var(--font-mono); }
+        :global(.demo-check-link) { display:inline-flex; align-items:center; gap:6px; color:var(--color-primary); font:600 12px var(--font-sans); text-decoration:none; }
         :global(.demo-check-link:hover) { text-decoration:underline; }
-        .art-index span { color:var(--text-muted); }
+        .art-index > span { color:var(--text-muted); }
         .landing-gallery { padding:38px 0 45px; border-bottom:1px solid var(--border-light); }
         .gallery-heading { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:20px; }
         .section-kicker { color:var(--text-muted); font:10px var(--font-mono); font-weight:600; letter-spacing:.12em; }
