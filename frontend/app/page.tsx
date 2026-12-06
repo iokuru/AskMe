@@ -35,32 +35,31 @@ export default function HomePage() {
           </div>
 
           <div className="hero-art" aria-label="Example SMS and how AskMe explains it">
-            <div className="message-window">
-              <div className="window-header">
-                <div className="sender-row">
+            <div className="hero-example-card">
+              <div className="example-head">
+                <div className="example-sender">
                   <strong>+91 98109 •••82</strong>
                   <span>Today, 11:42 am</span>
                 </div>
-                <span className="sender-channel">SMS</span>
+                <span className="example-channel">SMS</span>
               </div>
 
-              <div className="sms-body">
-                <p>
-                  India Post: Your parcel is on hold due to incomplete address and unpaid Rs 25 redelivery fee. Update details at{" "}
-                  <span className="sms-url">bit.ly/indpost-pkg</span> within 12 hours.
+              <div className="example-chat">
+                <div className="sms-msg">
+                  <p>
+                    Congratulations! You received Rs 4,500 cashback on PhonePe. Tap{" "}
+                    <span className="sms-link">bit.ly/pp-reward9</span> and enter your 4-digit UPI PIN within 10 minutes to credit amount to your bank.
+                  </p>
+                </div>
+              </div>
+
+              <div className="example-verdict">
+                <p className="verdict-heading">Hold on: never enter a UPI PIN to receive money</p>
+                <p className="verdict-copy">
+                  Cashback never arrives through an unknown link or a PIN prompt. Open your PhonePe app directly to check rewards.
                 </p>
-              </div>
-
-              <div className="askme-note">
-                <p className="note-title">What AskMe tells you</p>
-                <p className="note-copy">
-                  Do not pay small fees through unfamiliar text links. Check your tracking number directly on the official India Post website instead.
-                </p>
-              </div>
-
-              <div className="window-footer">
-                <Link href="/check?example=package-fee" className="demo-check-link">
-                  <span>See how this check looks</span>
+                <Link href="/check?example=upi-cashback" className="demo-check-link">
+                  <span>Check this example</span>
                   <ArrowRight size={14} />
                 </Link>
               </div>
@@ -117,19 +116,19 @@ export default function HomePage() {
         .trust-item { display:inline-flex; align-items:center; gap:8px; max-width:100%; }
         .trust-check { display:grid; place-items:center; width:18px; height:18px; flex:none; border-radius:50%; color:#ffffff; background:#5d8c27; }
         .hero-art { position:relative; min-height:0; padding:4px 0 4px 28px; border-left:1px solid var(--border-light); }
-        .message-window { width:100%; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--bg-card); overflow:hidden; }
-        .window-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border-light); }
-        .sender-row { display:flex; flex-direction:column; gap:2px; min-width:0; }
-        .sender-row strong { font-size:14px; font-weight:600; color:var(--text-main); }
-        .sender-row span { font-size:12px; color:var(--text-muted); }
-        .sender-channel { font-size:12px; color:var(--text-muted); }
-        .sms-body { padding:18px; background:var(--bg-muted); border-bottom:1px solid var(--border-light); }
-        .sms-body p { margin:0; font-size:14px; line-height:1.58; color:var(--text-main); overflow-wrap:anywhere; }
-        .sms-url { text-decoration:underline; text-underline-offset:3px; color:var(--text-main); }
-        .askme-note { padding:16px 18px; }
-        .note-title { margin:0 0 6px; font-size:13px; font-weight:650; color:var(--text-main); }
-        .note-copy { margin:0; font-size:13.5px; line-height:1.55; color:var(--text-muted); }
-        .window-footer { padding:12px 18px; border-top:1px solid var(--border-light); background:var(--bg-card); }
+        .hero-example-card { width:100%; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--gallery-card); overflow:hidden; }
+        .example-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 16px; border-bottom:1px solid var(--border-light); }
+        .example-sender { display:flex; flex-direction:column; gap:2px; min-width:0; }
+        .example-sender strong { font-size:13.5px; font-weight:600; color:var(--text-main); }
+        .example-sender span { font-size:11.5px; color:var(--text-muted); }
+        .example-channel { font-size:11.5px; color:var(--text-muted); }
+        .example-chat { padding:16px; border-bottom:1px solid var(--border-light); background:var(--bg-page); }
+        .sms-msg { padding:12px 14px; border:1px solid var(--border-light); border-radius:12px 12px 12px 3px; background:var(--bg-muted); }
+        .sms-msg p { margin:0; font-size:13.5px; line-height:1.55; color:var(--text-main); overflow-wrap:anywhere; }
+        .sms-link { text-decoration:underline; text-underline-offset:3px; color:var(--color-primary); font-weight:550; }
+        .example-verdict { padding:15px 16px 14px; border-left:3px solid var(--color-danger-border); background:var(--gallery-card); }
+        .verdict-heading { margin:0 0 5px; font-size:13.5px; font-weight:650; color:var(--text-main); }
+        .verdict-copy { margin:0 0 11px; font-size:13px; line-height:1.5; color:var(--text-muted); }
         :global(.demo-check-link) { display:inline-flex; align-items:center; gap:6px; color:var(--color-primary); font-size:13px; font-weight:600; text-decoration:none; }
         :global(.demo-check-link:hover) { text-decoration:underline; }
         .landing-gallery { padding:38px 0 45px; border-bottom:1px solid var(--border-light); }

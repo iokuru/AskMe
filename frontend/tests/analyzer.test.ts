@@ -52,12 +52,13 @@ describe("client-side deterministic analyzer", () => {
     expect(res.hotline).toBe("1930");
   });
 
-  it("flags PhonePe UPI QR PIN cashback scams", () => {
+  it("flags PhonePe UPI PIN cashback scams", () => {
     const res = analyzeMessageLocally(
-      "Congratulations! You received Rs 4,500 cashback on PhonePe. Scan this QR code and enter your 4-digit UPI PIN within 10 minutes to credit amount to your bank."
+      "Congratulations! You received Rs 4,500 cashback on PhonePe. Tap bit.ly/pp-reward9 and enter your 4-digit UPI PIN within 10 minutes to credit amount to your bank."
     );
     expect(res.severity).toBe("HIGH");
     expect(res.category).toBe("bank");
+    expect(res.signals.length).toBeGreaterThanOrEqual(2);
     expect(res.hotline).toBe("1930");
   });
 

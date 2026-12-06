@@ -114,48 +114,16 @@
 
 .hero-art {
   position: relative;
-  min-height: 450px;
-  padding: 8px 0 16px 28px;
+  min-height: 0;
+  padding: 4px 0 4px 28px;
   border-left: 1px solid var(--border-light);
-  font-family: var(--font-sans) !important;
-}
-
-.hero-art * {
-  font-family: var(--font-sans) !important;
-}
-
-.art-topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--text-main);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.art-caption {
-  color: var(--text-main);
-  font-size: 12px;
-  font-weight: 620;
-  letter-spacing: 0;
-}
-
-.art-time {
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 520;
-  letter-spacing: 0;
 }
 
 .message-window {
-  width: min(100%, 430px);
-  margin: 18px 0 0 auto;
-  padding: 16px;
+  width: 100%;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   background: var(--gallery-card);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, .08);
 }
 
 .window-header {

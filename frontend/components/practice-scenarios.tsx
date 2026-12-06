@@ -21,9 +21,9 @@ export const sampleScenarios: Scenario[] = [
   {
     id: "upi-cashback",
     category: "UPI / Banking",
-    title: "PhonePe Cashback QR Code",
+    title: "PhonePe Cashback Link",
     message:
-      "Congratulations! You received Rs 4,500 cashback on PhonePe. Scan this QR code and enter your 4-digit UPI PIN within 10 minutes to credit amount to your bank.",
+      "Congratulations! You received Rs 4,500 cashback on PhonePe. Tap bit.ly/pp-reward9 and enter your 4-digit UPI PIN within 10 minutes to credit amount to your bank.",
   },
   {
     id: "electricity-cut",
