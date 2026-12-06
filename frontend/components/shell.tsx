@@ -3,11 +3,11 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  Home,
   LifeBuoy,
-  Menu,
   MessageSquareText,
-  PanelLeftClose,
-  PanelLeftOpen,
+  PanelLeft,
+  Phone,
   ShieldCheck,
   UsersRound,
   X,
@@ -26,12 +26,15 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isLanding = activeSection === "landing";
   const isSenior = activeSection === "senior";
   const isDirectory = activeSection === "directory";
   const isRecovery = activeSection === "recovery";
   const isCaregiver = activeSection === "caregiver";
 
-  const topbarLabel = isSenior
+  const topbarLabel = isLanding
+    ? "Overview"
+    : isSenior
     ? "Message check"
     : isDirectory
     ? "Official contacts"
@@ -64,7 +67,11 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const toggleCollapsed = () => {
+  const handleToggleSidebar = () => {
+    if (typeof window !== "undefined" && window.innerWidth <= 768) {
+      setMobileOpen((prev) => !prev);
+      return;
+    }
     setCollapsed((prev) => {
       const next = !prev;
       try {
@@ -76,9 +83,13 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
     });
   };
 
-  const navItems = [
+  const verifyItems = [
+    { href: "/", label: "Overview", active: isLanding, Icon: Home },
     { href: "/check", label: "Message check", active: isSenior, Icon: MessageSquareText },
     { href: "/directory", label: "Official contacts", active: isDirectory, Icon: ShieldCheck },
+  ];
+
+  const supportItems = [
     { href: "/recovery", label: "If you clicked", active: isRecovery, Icon: LifeBuoy },
     { href: "/caregiver", label: "For family", active: isCaregiver, Icon: UsersRound },
   ];
@@ -87,47 +98,70 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
     <div className={`app-shell ${collapsed ? "app-shell-collapsed" : ""}`}>
       <aside className="app-rail">
         <div className="rail-top">
-          <Link href="/" className="rail-brand" title="AskMe Home">
-            <BrandMark size={21} />
+          <Link href="/" className="rail-brand" title="AskMe">
+            <BrandMark size={20} />
             {!collapsed && <span>AskMe</span>}
           </Link>
-          <button
-            type="button"
-            className="rail-collapse-btn"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-expanded={!collapsed}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-          </button>
         </div>
 
-        <nav className="rail-nav" aria-label="Main navigation">
-          {!collapsed && <h2 className="rail-heading">Workspace</h2>}
-          {navItems.map(({ href, label, active, Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className={active ? "rail-link rail-link-active" : "rail-link"}
-              aria-current={active ? "page" : undefined}
-              aria-label={label}
-              title={collapsed ? label : undefined}
-            >
-              <Icon size={18} aria-hidden="true" />
-              {!collapsed && <span>{label}</span>}
-            </Link>
-          ))}
-        </nav>
+        <div className="rail-body">
+          <nav className="rail-group" aria-label="Verification tools">
+            {!collapsed && <h2 className="rail-heading">Verify</h2>}
+            {verifyItems.map(({ href, label, active, Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className={active ? "rail-link rail-link-active" : "rail-link"}
+                aria-current={active ? "page" : undefined}
+                aria-label={label}
+                data-tooltip={collapsed ? label : undefined}
+              >
+                <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                {!collapsed && <span>{label}</span>}
+              </Link>
+            ))}
+          </nav>
 
-        {!collapsed && (
+          {collapsed ? <div className="rail-divider" aria-hidden="true" /> : null}
+
+          <nav className="rail-group" aria-label="Support and family">
+            {!collapsed && <h2 className="rail-heading">Support</h2>}
+            {supportItems.map(({ href, label, active, Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className={active ? "rail-link rail-link-active" : "rail-link"}
+                aria-current={active ? "page" : undefined}
+                aria-label={label}
+                data-tooltip={collapsed ? label : undefined}
+              >
+                <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                {!collapsed && <span>{label}</span>}
+              </Link>
+            ))}
+          </nav>
+
           <div className="rail-bottom">
-            <p>Need another pair of eyes?</p>
-            <Link href={isSenior ? "/caregiver" : "/check"} className="rail-help-link">
-              {isSenior ? "Open the family space" : "Open message check"}
-            </Link>
+            {collapsed ? (
+              <a
+                href="tel:1930"
+                className="rail-helpline-icon"
+                aria-label="Dial 1930 National Cyber Crime Helpline"
+                title="Dial 1930 (India Cyber Helpline)"
+              >
+                <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            ) : (
+              <div className="rail-helpline-card">
+                <span className="rail-helpline-label">24x7 India Cyber Helpline</span>
+                <a href="tel:1930" className="rail-helpline-call">
+                  <Phone size={14} strokeWidth={1.9} aria-hidden="true" />
+                  <span>Dial 1930</span>
+                </a>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </aside>
 
       <div className="app-main-column">
@@ -135,25 +169,27 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
           <div className="topbar-left">
             <button
               type="button"
-              className="mobile-menu-btn"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
-              aria-expanded={mobileOpen}
+              className="sidebar-trigger-btn"
+              onClick={handleToggleSidebar}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              <Menu size={18} aria-hidden="true" />
+              <PanelLeft size={17} strokeWidth={1.75} aria-hidden="true" />
             </button>
+            <span className="topbar-sep" aria-hidden="true" />
             <Link href="/" className="mobile-brand">
-              <BrandMark size={19} />
+              <BrandMark size={18} />
               <span>AskMe</span>
             </Link>
             {topbarLabel ? <div className="topbar-title">{topbarLabel}</div> : null}
           </div>
 
           <div className="topbar-controls">
-            <Link href={isCaregiver ? "/check" : "/caregiver"} className="topbar-portal-link">
-              <UsersRound size={15} aria-hidden="true" />
-              <span>{isCaregiver ? "Message check" : "Caregiver portal"}</span>
-            </Link>
+            {isLanding && (
+              <Link href="/check" className="topbar-cta-link">
+                Check a message
+              </Link>
+            )}
             <ThemeToggle />
           </div>
         </header>
@@ -169,7 +205,7 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
           <div className="mobile-drawer">
             <div className="mobile-drawer-head">
               <Link href="/" className="rail-brand" onClick={() => setMobileOpen(false)}>
-                <BrandMark size={21} />
+                <BrandMark size={20} />
                 <span>AskMe</span>
               </Link>
               <button
@@ -178,34 +214,52 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
 
-            <nav className="rail-nav" aria-label="Mobile navigation">
-              {navItems.map(({ href, label, active, Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className={active ? "rail-link rail-link-active" : "rail-link"}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <Icon size={18} aria-hidden="true" />
-                  <span>{label}</span>
-                </Link>
-              ))}
-            </nav>
+            <div className="mobile-drawer-body">
+              <nav className="rail-group" aria-label="Mobile verification navigation">
+                <h2 className="rail-heading">Verify</h2>
+                {verifyItems.map(({ href, label, active, Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={active ? "rail-link rail-link-active" : "rail-link"}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                ))}
+              </nav>
 
-            <div className="rail-bottom">
-              <p>Need another pair of eyes?</p>
-              <Link
-                href={isSenior ? "/caregiver" : "/check"}
-                className="rail-help-link"
-                onClick={() => setMobileOpen(false)}
-              >
-                {isSenior ? "Open the family space" : "Open message check"}
-              </Link>
+              <nav className="rail-group" aria-label="Mobile support navigation">
+                <h2 className="rail-heading">Support</h2>
+                {supportItems.map(({ href, label, active, Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={active ? "rail-link rail-link-active" : "rail-link"}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="rail-bottom">
+                <div className="rail-helpline-card">
+                  <span className="rail-helpline-label">24x7 India Cyber Helpline</span>
+                  <a href="tel:1930" className="rail-helpline-call">
+                    <Phone size={14} strokeWidth={1.9} aria-hidden="true" />
+                    <span>Dial 1930</span>
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>

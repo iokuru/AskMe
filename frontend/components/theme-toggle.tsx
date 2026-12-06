@@ -48,17 +48,17 @@ export function ThemeToggle() {
         .theme-toggle-placeholder {
           display: grid;
           place-items: center;
-          width: 60px;
-          height: 60px;
+          width: 34px;
+          height: 34px;
         }
 
         .theme-toggle-btn {
           display: grid;
           place-items: center;
-          width: 60px;
-          height: 60px;
-          min-width: 60px;
-          min-height: 60px;
+          width: 34px;
+          height: 34px;
+          min-width: 34px;
+          min-height: 34px;
           background: transparent;
           border: 1px solid transparent;
           padding: 0;
