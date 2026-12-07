@@ -5,15 +5,19 @@ import Link from "next/link";
 import {
   Home,
   LifeBuoy,
+  Menu,
   MessageSquareText,
-  PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Phone,
+  Search,
   ShieldCheck,
   UsersRound,
   X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BrandMark } from "@/components/brand-mark";
+import { CommandPalette } from "@/components/command-palette";
 
 interface ShellProps {
   children: React.ReactNode;
@@ -25,6 +29,7 @@ const COLLAPSED_KEY = "askme_sidebar_collapsed";
 export function Shell({ children, activeSection = "senior" }: ShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const isLanding = activeSection === "landing";
   const isSenior = activeSection === "senior";
@@ -59,19 +64,21 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
   }, [activeSection]);
 
   useEffect(() => {
-    if (!mobileOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === "Escape" && mobileOpen) {
+        setMobileOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const handleToggleSidebar = () => {
-    if (typeof window !== "undefined" && window.innerWidth <= 768) {
-      setMobileOpen((prev) => !prev);
-      return;
-    }
+  const toggleCollapsed = () => {
     setCollapsed((prev) => {
       const next = !prev;
       try {
@@ -99,14 +106,28 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
       <aside className="app-rail">
         <div className="rail-top">
           <Link href="/" className="rail-brand" title="AskMe">
-            <BrandMark size={20} />
+            <BrandMark size={21} />
             {!collapsed && <span>AskMe</span>}
           </Link>
         </div>
 
+        <button
+          type="button"
+          className="rail-search-btn"
+          onClick={() => setPaletteOpen(true)}
+          aria-label="Quick search tools, scams, and helplines"
+          data-tooltip={collapsed ? "Quick search (Ctrl+K)" : undefined}
+        >
+          <span className="rail-search-left">
+            <Search size={15} strokeWidth={1.8} aria-hidden="true" />
+            {!collapsed && <span>Quick search...</span>}
+          </span>
+          {!collapsed && <kbd className="rail-search-kbd">Ctrl K</kbd>}
+        </button>
+
         <div className="rail-body">
           <nav className="rail-group" aria-label="Verification tools">
-            {!collapsed && <h2 className="rail-heading">Verify</h2>}
+            {!collapsed && <h2 className="rail-heading">Tools</h2>}
             {verifyItems.map(({ href, label, active, Icon }) => (
               <Link
                 key={href}
@@ -116,16 +137,14 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
                 aria-label={label}
                 data-tooltip={collapsed ? label : undefined}
               >
-                <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
                 {!collapsed && <span>{label}</span>}
               </Link>
             ))}
           </nav>
 
-          {collapsed ? <div className="rail-divider" aria-hidden="true" /> : null}
-
           <nav className="rail-group" aria-label="Support and family">
-            {!collapsed && <h2 className="rail-heading">Support</h2>}
+            {!collapsed && <h2 className="rail-heading">Help & family</h2>}
             {supportItems.map(({ href, label, active, Icon }) => (
               <Link
                 key={href}
@@ -135,7 +154,7 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
                 aria-label={label}
                 data-tooltip={collapsed ? label : undefined}
               >
-                <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
                 {!collapsed && <span>{label}</span>}
               </Link>
             ))}
@@ -146,20 +165,38 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
               <a
                 href="tel:1930"
                 className="rail-helpline-icon"
-                aria-label="Dial 1930 National Cyber Crime Helpline"
-                title="Dial 1930 (India Cyber Helpline)"
+                aria-label="Dial 1930 India Cyber Helpline"
+                data-tooltip="Dial 1930 (Cyber Helpline)"
               >
                 <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
               </a>
             ) : (
-              <div className="rail-helpline-card">
-                <span className="rail-helpline-label">24x7 India Cyber Helpline</span>
+              <div className="rail-helpline-row">
                 <a href="tel:1930" className="rail-helpline-call">
-                  <Phone size={14} strokeWidth={1.9} aria-hidden="true" />
+                  <Phone size={14} strokeWidth={1.8} aria-hidden="true" />
                   <span>Dial 1930</span>
                 </a>
+                <span className="rail-helpline-sub">Cyber Helpline</span>
               </div>
             )}
+
+            <button
+              type="button"
+              className="rail-collapse-footer-btn"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!collapsed}
+              data-tooltip={collapsed ? "Expand sidebar" : undefined}
+            >
+              {collapsed ? (
+                <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <>
+                  <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Collapse sidebar</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </aside>
@@ -169,25 +206,36 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
           <div className="topbar-left">
             <button
               type="button"
-              className="sidebar-trigger-btn"
-              onClick={handleToggleSidebar}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="mobile-menu-btn"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
             >
-              <PanelLeft size={17} strokeWidth={1.75} aria-hidden="true" />
+              <Menu size={17} strokeWidth={1.75} aria-hidden="true" />
             </button>
-            <span className="topbar-sep" aria-hidden="true" />
             <Link href="/" className="mobile-brand">
-              <BrandMark size={18} />
+              <BrandMark size={19} />
               <span>AskMe</span>
             </Link>
             {topbarLabel ? <div className="topbar-title">{topbarLabel}</div> : null}
           </div>
 
           <div className="topbar-controls">
-            {isLanding && (
+            <button
+              type="button"
+              className="mobile-search-btn"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open quick search"
+            >
+              <Search size={16} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            {isLanding ? (
               <Link href="/check" className="topbar-cta-link">
                 Check a message
+              </Link>
+            ) : (
+              <Link href="/caregiver" className="topbar-cta-link">
+                For family
               </Link>
             )}
             <ThemeToggle />
@@ -219,8 +267,22 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
             </div>
 
             <div className="mobile-drawer-body">
-              <nav className="rail-group" aria-label="Mobile verification navigation">
-                <h2 className="rail-heading">Verify</h2>
+              <button
+                type="button"
+                className="rail-search-btn"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setPaletteOpen(true);
+                }}
+              >
+                <span className="rail-search-left">
+                  <Search size={15} strokeWidth={1.8} aria-hidden="true" />
+                  <span>Quick search...</span>
+                </span>
+              </button>
+
+              <nav className="rail-group" aria-label="Mobile tools navigation">
+                <h2 className="rail-heading">Tools</h2>
                 {verifyItems.map(({ href, label, active, Icon }) => (
                   <Link
                     key={href}
@@ -229,14 +291,14 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
                   >
-                    <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                    <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
                     <span>{label}</span>
                   </Link>
                 ))}
               </nav>
 
-              <nav className="rail-group" aria-label="Mobile support navigation">
-                <h2 className="rail-heading">Support</h2>
+              <nav className="rail-group" aria-label="Mobile help navigation">
+                <h2 className="rail-heading">Help & family</h2>
                 {supportItems.map(({ href, label, active, Icon }) => (
                   <Link
                     key={href}
@@ -245,25 +307,27 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
                   >
-                    <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                    <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
                     <span>{label}</span>
                   </Link>
                 ))}
               </nav>
 
               <div className="rail-bottom">
-                <div className="rail-helpline-card">
-                  <span className="rail-helpline-label">24x7 India Cyber Helpline</span>
+                <div className="rail-helpline-row">
                   <a href="tel:1930" className="rail-helpline-call">
-                    <Phone size={14} strokeWidth={1.9} aria-hidden="true" />
+                    <Phone size={14} strokeWidth={1.8} aria-hidden="true" />
                     <span>Dial 1930</span>
                   </a>
+                  <span className="rail-helpline-sub">Cyber Helpline</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
       )}
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }
