@@ -7,6 +7,7 @@ import { RECOVERY_SCENARIOS, type RecoveryScenarioId } from "@/lib/india-data";
 import {
   Check,
   Copy,
+  Download,
   ExternalLink,
   Phone,
   Share2,
@@ -79,6 +80,29 @@ export default function RecoveryPage() {
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
     `Urgent fraud help note:\n${summaryLines}`
   )}`;
+
+  const handleDownloadNote = () => {
+    const content = [
+      "AskMe - 1930 / Cyber Crime Report Note",
+      "======================================",
+      summaryLines,
+      "",
+      "Action Checklist:",
+      ...activeScenario.steps.map(
+        (step, idx) =>
+          `${idx + 1}. [${checkedSteps[`${activeScenario.id}:${step.id}`] ? "DONE" : "TODO"}] ${step.title} - ${step.detail}`
+      ),
+    ].join("\n");
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "askme-1930-report.txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <Shell activeSection="recovery">
@@ -207,6 +231,10 @@ export default function RecoveryPage() {
               <button type="button" className="copy-note-btn" onClick={handleCopySummary}>
                 {copiedNote ? <Check size={14} /> : <Copy size={14} />}
                 <span>{copiedNote ? "Copied details" : "Copy 1930 summary"}</span>
+              </button>
+              <button type="button" className="copy-note-btn" onClick={handleDownloadNote}>
+                <Download size={14} aria-hidden="true" />
+                <span>Download 1930 report (.txt)</span>
               </button>
               <a
                 href={whatsappUrl}
