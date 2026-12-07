@@ -19,7 +19,7 @@ export function CheckButton({
     <div className="check-btn-wrapper">
       <Button
         variant="primary"
-        size="large"
+        size="default"
         fullWidth
         loading={loading}
         disabled={disabled || !hasInput}

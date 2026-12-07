@@ -357,7 +357,6 @@ export default function SeniorPage() {
           <div className="workbench">
             <header className="page-intro">
               <div>
-                <p className="page-kicker">MESSAGE CHECK</p>
                 <h1>Check before you reply</h1>
                 <p className="page-description">Upload a screenshot, paste an SMS or WhatsApp message, or test a common scam.</p>
               </div>
@@ -447,7 +446,7 @@ export default function SeniorPage() {
 
               <aside className="guide-rail" aria-label="Common scam warning signs">
                 <div className="guide-block">
-                  <p className="guide-kicker">COMMON IN INDIA</p>
+                  <p className="guide-kicker">Common in India</p>
                   <h2>Watch out for these signs</h2>
                   <ul className="flags-list">
                     {indiaRedFlags.map((flag) => (
@@ -460,7 +459,7 @@ export default function SeniorPage() {
                 </div>
 
                 <div className="guide-helpline-box">
-                  <p className="guide-kicker">EMERGENCY HELP</p>
+                  <p className="guide-kicker">Emergency help</p>
                   <div className="helpline-stat">
                     <strong>1930</strong>
                     <span>24x7 National Cyber Crime Helpline</span>
@@ -557,7 +556,7 @@ export default function SeniorPage() {
                 {result.signals && result.signals.length > 0 && (
                   <div className="signals-panel">
                     <div className="signals-head">
-                      <span>WHY THIS WAS FLAGGED</span>
+                      <span>Why this was flagged</span>
                       <span>{result.signals.length} signal{result.signals.length > 1 ? "s" : ""}</span>
                     </div>
                     <ul className="signals-list">
@@ -589,7 +588,7 @@ export default function SeniorPage() {
                 />
 
                 <div className="share-panel">
-                  <span className="rail-kicker">ASK FAMILY FOR A SECOND OPINION</span>
+                  <span className="rail-kicker">Ask family for a second opinion</span>
                   <p>Share this summary with a family member before taking action.</p>
                   <div className="share-actions">
                     <a
@@ -610,7 +609,7 @@ export default function SeniorPage() {
 
                 {checkedSnippet && (
                   <div className="snippet-panel">
-                    <span className="rail-kicker">MESSAGE CHECKED</span>
+                    <span className="rail-kicker">Message checked</span>
                     <p className="snippet-text">{checkedSnippet}</p>
                     {wasImageCheck && (
                       <p className="exif-privacy-note">
@@ -621,7 +620,7 @@ export default function SeniorPage() {
                 )}
 
                 <div className="tools-links-panel">
-                  <span className="rail-kicker">RELATED TOOLS</span>
+                  <span className="rail-kicker">Related tools</span>
                   <Link href="/recovery" className="rail-route-link">
                     Already clicked or paid? Follow recovery steps
                   </Link>
@@ -854,10 +853,10 @@ export default function SeniorPage() {
         }
 
         .guide-kicker {
-          font: 600 10px var(--font-mono);
-          letter-spacing: 0.1em;
+          font-size: 12px;
+          font-weight: 560;
           color: var(--text-muted);
-          margin: 0 0 6px;
+          margin: 0 0 4px;
         }
 
         .guide-block h2 {
@@ -1062,9 +1061,9 @@ export default function SeniorPage() {
 
         .section-kicker,
         .rail-kicker {
-          font: 600 10px var(--font-mono);
-          letter-spacing: 0.1em;
-          color: var(--text-muted);
+          font-size: 12.5px;
+          font-weight: 600;
+          color: var(--text-main);
         }
 
         .steps-title {
@@ -1096,9 +1095,9 @@ export default function SeniorPage() {
           padding: 11px 16px;
           background: var(--chrome-bg);
           border-bottom: 1px solid var(--border-light);
-          font: 600 10px var(--font-mono);
-          letter-spacing: 0.08em;
-          color: var(--text-muted);
+          font-size: 12.5px;
+          font-weight: 600;
+          color: var(--text-main);
         }
 
         .signals-list {
