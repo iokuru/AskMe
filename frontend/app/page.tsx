@@ -97,9 +97,9 @@ export default function HomePage() {
                 <span>SMS · Today, 11:42 am</span>
               </div>
               <p className="sms-copy">
-                Congratulations! You received <mark>Rs 4,500 cashback</mark> on PhonePe. Tap{" "}
-                <mark>bit.ly/pp-reward9</mark> within <mark>10 minutes</mark> and enter your{" "}
-                <mark>4-digit UPI PIN</mark> to credit amount to your bank.
+                Congratulations! You received <span className="sms-cue">Rs 4,500 cashback</span> on PhonePe. Tap{" "}
+                <span className="sms-cue">bit.ly/pp-reward9</span> within <span className="sms-cue">10 minutes</span> and enter your{" "}
+                <span className="sms-cue">4-digit UPI PIN</span> to credit amount to your bank.
               </p>
             </div>
 
@@ -226,14 +226,14 @@ export default function HomePage() {
         :global(.secondary-action:hover) { color:var(--color-primary); }
         .hero-trust { display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:20px; color:var(--text-muted); font-size:13px; font-weight:520; }
         .trust-item { display:inline-flex; align-items:center; gap:8px; max-width:100%; }
-        .trust-check { display:grid; place-items:center; width:18px; height:18px; flex:none; border-radius:50%; color:#ffffff; background:#5d8c27; }
+        .trust-check { display:grid; place-items:center; width:18px; height:18px; flex:none; border-radius:50%; color:var(--button-on-primary); background:var(--color-primary); }
         .hero-art { position:relative; min-height:0; padding:4px 0 4px 28px; border-left:1px solid var(--border-light); display:grid; gap:18px; }
         .sms-quote { padding:16px 18px; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--bg-muted); }
         .sms-meta { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border-light); }
         .sms-meta strong { font-size:13px; font-weight:600; color:var(--text-main); }
         .sms-meta span { font-size:12px; color:var(--text-muted); }
         .sms-copy { margin:0; font-size:14px; line-height:1.6; color:var(--text-main); overflow-wrap:anywhere; }
-        .sms-copy mark { padding:0 0 1px; background:transparent; color:var(--text-main); border-bottom:1.5px dashed var(--border-medium); font-weight:560; }
+        .sms-copy .sms-cue { padding:0 0 1px; background:transparent; color:var(--text-main); border-bottom:1.5px dashed var(--border-medium); font-weight:560; }
         .traps-block { padding:0 2px; }
         .traps-title { margin:0 0 4px; font-size:13px; font-weight:650; color:var(--text-main); }
         .traps-list { list-style:none; margin:0; padding:0; display:grid; }

@@ -3,35 +3,35 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* light mode theme palette */
-  --bg-page: #f4f5f2;
-  --chrome-bg: #eceeea;
+  --bg-page: #fafaf9;
+  --chrome-bg: #f3f3f0;
   --bg-card: #ffffff;
-  --bg-card-hover: #f7f8f5;
-  --bg-secondary: #e8ecdf;
-  --bg-muted: #e8ebe5;
+  --bg-card-hover: #f7f7f5;
+  --bg-secondary: #eeeeea;
+  --bg-muted: #efefec;
   --surface-raised: #ffffff;
   --gallery-card: #ffffff;
   --work-card: #ffffff;
-  --preview-bg: #f1f3ef;
-  --preview-ink: #20251d;
-  --preview-border: #cbd0c5;
-  --preview-action-bg: #dfe7c8;
-  --preview-action-ink: #273119;
-  --preview-line: #c2c8bd;
-  --sample-bubble: #dfe8ca;
-  --sample-ink: #262b20;
-  --outgoing-bubble: #eef0eb;
-  --outgoing-ink: #30372f;
-  --bg-glass: rgba(255, 255, 255, 0.85);
+  --preview-bg: #f5f5f2;
+  --preview-ink: #181a17;
+  --preview-border: #dfdfda;
+  --preview-action-bg: #e4ede7;
+  --preview-action-ink: #133b25;
+  --preview-line: #d4d4ce;
+  --sample-bubble: #ebebea;
+  --sample-ink: #181a17;
+  --outgoing-bubble: #e6efe9;
+  --outgoing-ink: #143623;
+  --bg-glass: rgba(255, 255, 255, 0.88);
 
-  --text-main: #141916;
-  --text-muted: #49544e;
-  --text-subtle: #47534c;
+  --text-main: #111210;
+  --text-muted: #4a4d48;
+  --text-subtle: #484b46;
   --text-inverse: #ffffff;
 
-  --color-primary: #4c6b0f;
-  --color-primary-hover: #3b540b;
-  --color-primary-glow: rgba(76, 107, 15, 0.16);
+  --color-primary: #1b5e3a;
+  --color-primary-hover: #14492c;
+  --color-primary-glow: rgba(27, 94, 58, 0.14);
   --button-on-primary: #ffffff;
 
   --danger-btn-bg: #c92a2a;
@@ -64,16 +64,16 @@
   --safe-icon-ink: #14532d;
   --safe-title: #14532d;
 
-  --button-disabled-bg: #e2e6de;
-  --button-disabled-border: #cbd0c5;
-  --button-disabled-text: #3f4742;
-  --surface-translucent: rgba(255, 255, 255, 0.9);
+  --button-disabled-bg: #ecece8;
+  --button-disabled-border: #d8d8d2;
+  --button-disabled-text: #464843;
+  --surface-translucent: rgba(255, 255, 255, 0.92);
   --panel-bg: #ffffff;
 
-  --border-light: #d8dcd4;
-  --border-medium: #b9c0b3;
-  --border-focus: #6a8d16;
-  --border-card: #d8dcd4;
+  --border-light: #e5e5e0;
+  --border-medium: #ccccc5;
+  --border-focus: #1b5e3a;
+  --border-card: #e4e4df;
 
   --shadow-sm: 0 2px 6px rgba(18, 24, 20, 0.04);
   --shadow-md: 0 10px 24px -6px rgba(18, 24, 20, 0.07);
