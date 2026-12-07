@@ -692,9 +692,12 @@ export default function SeniorPage() {
                 {receiptCheck && receiptCheck.verdict && (
                   <div className={`inline-link-card verdict-${receiptCheck.verdict.toLowerCase()}`}>
                     <div className="inline-link-head">
-                      <strong>Payment receipt check</strong>
+                      <span className="inline-link-label">
+                        <span className="inline-link-dot" aria-hidden="true" />
+                        <strong>Payment receipt check</strong>
+                      </span>
                       {receiptCheck.editorMarkers.length > 0 ? (
-                        <span>{receiptCheck.editorMarkers.join(", ")}</span>
+                        <span className="inline-link-target">{receiptCheck.editorMarkers.join(", ")}</span>
                       ) : null}
                     </div>
                     <p className="inline-link-headline">{receiptCheck.headline}</p>
@@ -705,8 +708,13 @@ export default function SeniorPage() {
                 {showInlineLinkFinding && linkFinding && (
                   <div className={`inline-link-card verdict-${linkFinding.verdict.toLowerCase()}`}>
                     <div className="inline-link-head">
-                      <strong>Link / handle inspection</strong>
-                      {linkFinding.extractedTarget ? <span>{linkFinding.extractedTarget}</span> : null}
+                      <span className="inline-link-label">
+                        <span className="inline-link-dot" aria-hidden="true" />
+                        <strong>Link / handle inspection</strong>
+                      </span>
+                      {linkFinding.extractedTarget ? (
+                        <span className="inline-link-target">{linkFinding.extractedTarget}</span>
+                      ) : null}
                     </div>
                     <p className="inline-link-headline">{linkFinding.headline}</p>
                     <p className="inline-link-desc">{linkFinding.explanation}</p>
@@ -1314,16 +1322,30 @@ export default function SeniorPage() {
           box-shadow: var(--shadow-card);
         }
 
-        .verdict-danger {
-          border-color: var(--color-danger-border);
+        .inline-link-label {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
         }
 
-        .verdict-caution {
-          border-color: var(--color-accent-border);
+        .inline-link-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          flex: none;
+          background: var(--text-muted);
         }
 
-        .verdict-safe {
-          border-color: var(--color-safe-border);
+        .verdict-danger .inline-link-dot {
+          background: var(--color-danger-border);
+        }
+
+        .verdict-caution .inline-link-dot {
+          background: var(--color-accent-border);
+        }
+
+        .verdict-safe .inline-link-dot {
+          background: var(--color-safe-border);
         }
 
         .inline-link-head {
@@ -1340,7 +1362,7 @@ export default function SeniorPage() {
           color: var(--text-muted);
         }
 
-        .inline-link-head span {
+        .inline-link-target {
           font: 500 12px var(--font-mono);
           color: var(--text-muted);
           overflow-wrap: anywhere;

@@ -150,14 +150,24 @@ export default function DirectoryPage() {
           </div>
 
           <div
-            className={`inspection-result verdict-${inspection.verdict.toLowerCase()}`}
+            className={`inspection-result ${
+              inspection.kind === "empty"
+                ? "verdict-idle"
+                : `verdict-${inspection.verdict.toLowerCase()}`
+            }`}
             role="status"
           >
             <div className="verdict-title-row">
-              {inspection.verdict === "SAFE" ? (
-                <ShieldCheck size={18} aria-hidden="true" />
+              {inspection.kind === "empty" ? (
+                <Search size={17} className="verdict-idle-icon" aria-hidden="true" />
+              ) : inspection.verdict === "SAFE" ? (
+                <ShieldCheck size={18} className="verdict-safe-icon" aria-hidden="true" />
               ) : (
-                <ShieldAlert size={18} aria-hidden="true" />
+                <ShieldAlert
+                  size={18}
+                  className={inspection.verdict === "DANGER" ? "verdict-danger-icon" : "verdict-caution-icon"}
+                  aria-hidden="true"
+                />
               )}
               <strong>{inspection.headline}</strong>
             </div>
@@ -403,16 +413,41 @@ export default function DirectoryPage() {
           gap: 6px;
         }
 
+        .verdict-idle {
+          background: var(--bg-muted);
+          border-color: var(--border-light);
+        }
+
         .verdict-danger {
-          border-color: var(--color-danger-border);
+          border-color: var(--border-light);
         }
 
         .verdict-caution {
-          border-color: var(--color-accent-border);
+          border-color: var(--border-light);
         }
 
         .verdict-safe {
-          border-color: var(--color-safe-border);
+          border-color: var(--border-light);
+        }
+
+        .verdict-idle-icon {
+          color: var(--text-muted);
+          flex: none;
+        }
+
+        .verdict-danger-icon {
+          color: var(--color-danger-border);
+          flex: none;
+        }
+
+        .verdict-caution-icon {
+          color: var(--color-accent-border);
+          flex: none;
+        }
+
+        .verdict-safe-icon {
+          color: var(--color-safe-border);
+          flex: none;
         }
 
         .verdict-title-row {
@@ -425,6 +460,10 @@ export default function DirectoryPage() {
 
         .verdict-danger .verdict-title-row {
           color: var(--danger-title);
+        }
+
+        .verdict-caution .verdict-title-row {
+          color: var(--warning-title);
         }
 
         .verdict-safe .verdict-title-row {
