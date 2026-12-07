@@ -931,7 +931,7 @@ export default function SeniorPage() {
         }
 
         .tab-active :global(svg) {
-          color: var(--brand-mark-bg);
+          color: var(--link-color);
         }
 
         .workspace-body {
@@ -974,7 +974,7 @@ export default function SeniorPage() {
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: var(--brand-mark-bg);
+          background: var(--link-color);
         }
 
         .footer-actions {
@@ -1635,12 +1635,14 @@ export default function SeniorPage() {
             overflow-x: visible;
           }
           .tab-item {
+            flex-direction: column;
             justify-content: center;
-            padding: 10px 6px;
-            font-size: 12.5px;
-            gap: 5px;
-            white-space: normal;
+            padding: 8px 4px;
+            font-size: 12px;
+            gap: 4px;
+            white-space: nowrap;
             text-align: center;
+            min-height: 48px;
           }
         }
       `}</style>
