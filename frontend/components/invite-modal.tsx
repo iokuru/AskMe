@@ -266,29 +266,31 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
           display: flex;
           align-items: flex-start;
           gap: 10px;
-          background-color: #f0f7ff;
-          border: 1px solid #bae6fd;
+          background-color: var(--bg-page);
+          border: 1px solid var(--border-light);
           padding: 12px 14px;
-          border-radius: var(--radius-md);
+          border-radius: var(--radius-sm);
         }
 
         .telegram-icon {
-          color: #0284c7;
+          color: var(--color-primary);
           margin-top: 2px;
+          flex: none;
         }
 
         .telegram-text {
-          font-size: 0.9rem;
-          color: #0369a1;
-          line-height: 1.4;
+          font-size: 13px;
+          color: var(--text-muted);
+          line-height: 1.45;
         }
 
         .telegram-text code {
-          background-color: #e0f2fe;
+          background-color: var(--bg-muted);
+          color: var(--text-main);
           padding: 2px 6px;
           border-radius: 4px;
           font-family: var(--font-mono);
-          font-weight: 700;
+          font-weight: 650;
         }
 
         .error-text {

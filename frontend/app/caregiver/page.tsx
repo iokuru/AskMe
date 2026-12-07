@@ -263,7 +263,6 @@ export default function CaregiverPage() {
         {!session ? (
           <div className="auth-split">
             <div className="auth-intro">
-              <p className="page-kicker">FOR FAMILY</p>
               <h1>Stay in the loop when a suspicious message arrives.</h1>
               <p className="auth-lede">
                 Link your parents&apos; or relatives&apos; phones with a 6-character code. Review flagged alerts, check screenshots together, and mark incidents resolved.
@@ -375,26 +374,27 @@ export default function CaregiverPage() {
                     onChange={(e) => setLoginPassword(e.target.value)}
                     required
                   />
-                  <Button type="submit" variant="primary" size="large" fullWidth loading={isLoggingIn}>
+                  <Button type="submit" variant="primary" size="default" fullWidth loading={isLoggingIn}>
                     {authMode === "signup" ? "Create account" : "Sign in to caregiver feed"}
                   </Button>
-                  <p className="auth-toggle-note">
-                    {authMode === "signup" ? (
-                      <>Already have an account? <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signin")}>Sign in</button></>
-                    ) : (
-                      <>New to AskMe? <button type="button" className="auth-link-btn" onClick={() => setAuthMode("signup")}>Create an account</button></>
-                    )}
-                  </p>
                   {isStandaloneAuth && authMode === "signin" && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="default"
-                      fullWidth
-                      onClick={() => setSession(signInDemoCaregiver())}
-                    >
-                      Try demo caregiver account
-                    </Button>
+                    <>
+                      <div className="auth-divider" aria-hidden="true">
+                        <span>or</span>
+                      </div>
+                      <div className="demo-auth-block">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="default"
+                          fullWidth
+                          onClick={() => setSession(signInDemoCaregiver())}
+                        >
+                          Try demo caregiver account
+                        </Button>
+                        <p className="demo-auth-note">Loads sample Indian family alerts locally without creating an account.</p>
+                      </div>
+                    </>
                   )}
                 </form>
               )}
@@ -404,7 +404,6 @@ export default function CaregiverPage() {
           <>
             <header className="caregiver-header">
               <div className="caregiver-header-text">
-                <p className="page-kicker">CAREGIVER FEED</p>
                 <h1 className="caregiver-title">
                   Family alerts {counts.open > 0 ? <span className="open-badge">{counts.open} new</span> : null}
                 </h1>
@@ -425,15 +424,15 @@ export default function CaregiverPage() {
 
             <div className="stats-strip">
               <div className="stat-cell">
-                <span>OPEN ALERTS</span>
+                <span>Open alerts</span>
                 <strong>{counts.open}</strong>
               </div>
               <div className="stat-cell">
-                <span>ACKNOWLEDGED</span>
+                <span>Acknowledged</span>
                 <strong>{counts.ack}</strong>
               </div>
               <div className="stat-cell">
-                <span>RESOLVED</span>
+                <span>Resolved</span>
                 <strong>{counts.resolved}</strong>
               </div>
             </div>
@@ -604,19 +603,23 @@ export default function CaregiverPage() {
         .auth-tab-bar {
           display: grid;
           grid-template-columns: 1fr 1fr;
-          border-bottom: 1px solid var(--border-light);
+          padding: 3px;
+          border: 1px solid var(--border-light);
+          border-radius: 8px;
+          background: var(--bg-page);
+          gap: 3px;
         }
 
         .auth-tab-btn {
           border: 0;
-          border-bottom: 2px solid transparent;
+          border-radius: 6px;
           background: transparent;
           color: var(--text-muted);
-          padding: 10px 12px;
-          font-size: 14px;
+          padding: 8px 12px;
+          font-size: 13.5px;
           font-weight: 560;
           cursor: pointer;
-          transition: color 140ms ease, border-color 140ms ease;
+          transition: color 140ms ease, background 140ms ease;
         }
 
         .auth-tab-btn:hover {
@@ -624,9 +627,38 @@ export default function CaregiverPage() {
         }
 
         .auth-tab-active {
+          background: var(--bg-muted);
           color: var(--text-main);
-          border-bottom-color: var(--color-primary);
-          font-weight: 640;
+          font-weight: 620;
+        }
+
+        .auth-divider {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          color: var(--text-subtle);
+          font-size: 12px;
+          margin: 2px 0;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+          content: "";
+          flex: 1;
+          height: 1px;
+          background: var(--border-light);
+        }
+
+        .demo-auth-block {
+          display: grid;
+          gap: 7px;
+        }
+
+        .demo-auth-note {
+          margin: 0;
+          text-align: center;
+          font-size: 12px;
+          color: var(--text-muted);
         }
 
         .auth-success {
@@ -731,13 +763,14 @@ export default function CaregiverPage() {
         }
 
         .stat-cell span {
-          font: 600 10px var(--font-mono);
-          letter-spacing: 0.08em;
+          font-size: 12.5px;
+          font-weight: 550;
           color: var(--text-muted);
         }
 
         .stat-cell strong {
-          font: 650 22px var(--font-mono);
+          font-size: 22px;
+          font-weight: 650;
           color: var(--text-main);
         }
 

@@ -50,24 +50,24 @@ export function InputField({
         }
 
         .field-label {
-          font-size: 1.05rem;
-          font-weight: 600;
+          font-size: 13.5px;
+          font-weight: 560;
           color: var(--text-main);
         }
 
         .field-hint {
-          font-size: 0.92rem;
+          font-size: 12.5px;
           color: var(--text-muted);
         }
 
         .field-control {
-          min-height: 52px;
-          padding: 12px 16px;
-          border-radius: var(--radius-md);
-          border: 1.5px solid var(--border-light);
-          background-color: var(--bg-card);
+          min-height: 44px;
+          padding: 10px 13px;
+          border-radius: var(--radius-sm);
+          border: 1px solid var(--border-light);
+          background-color: var(--bg-page);
           color: var(--text-main);
-          font-size: 1.05rem;
+          font-size: 14px;
           transition: border-color 0.15s ease;
         }
 
@@ -140,23 +140,23 @@ export function TextAreaField({
         }
 
         .field-label {
-          font-size: 1.05rem;
-          font-weight: 600;
+          font-size: 13.5px;
+          font-weight: 560;
           color: var(--text-main);
         }
 
         .field-hint {
-          font-size: 0.92rem;
+          font-size: 12.5px;
           color: var(--text-muted);
         }
 
         .field-control {
-          padding: 14px 16px;
-          border-radius: var(--radius-md);
-          border: 1.5px solid var(--border-light);
-          background-color: var(--bg-card);
+          padding: 10px 13px;
+          border-radius: var(--radius-sm);
+          border: 1px solid var(--border-light);
+          background-color: var(--bg-page);
           color: var(--text-main);
-          font-size: 1.05rem;
+          font-size: 14px;
           line-height: 1.5;
           resize: vertical;
         }
