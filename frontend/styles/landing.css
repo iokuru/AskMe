@@ -420,15 +420,6 @@
   width: 58%;
 }
 
-.text-caret {
-  position: absolute;
-  top: 67px;
-  left: calc(25px + 59%);
-  width: 1px;
-  height: 15px;
-  background: var(--link-color);
-}
-
 .practice-entry-preview {
   flex-direction: column;
   align-items: flex-end;

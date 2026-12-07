@@ -189,7 +189,7 @@ export default function HomePage() {
             </article>
             <article className="entry-card">
               <div className="entry-head"><span className="entry-icon"><MessageSquareText size={17} /></span><span>Text</span></div>
-              <div className="entry-preview text-entry-preview"><span className="text-lines"><i /><i /><i /></span><span className="text-caret" /></div>
+              <div className="entry-preview text-entry-preview"><span className="text-lines"><i /><i /><i /></span></div>
               <div className="entry-copy"><div><h3>Paste the message</h3><p>Include the wording, sender, or link that made you pause.</p></div><Link href="/check?mode=text" aria-label="Paste message text" className="entry-link"><ArrowRight size={17} /></Link></div>
             </article>
             <article className="entry-card">
@@ -266,7 +266,6 @@ export default function HomePage() {
         .text-lines i { height:6px; border-radius:4px; background:var(--preview-line); }
         .text-lines i:nth-child(2) { width:81%; }
         .text-lines i:nth-child(3) { width:58%; }
-        .text-caret { position:absolute; top:67px; left:calc(25px + 59%); width:1px; height:15px; background:var(--link-color); }
         .practice-entry-preview { flex-direction:column; align-items:flex-end; gap:9px; padding:18px; }
         .practice-bubble { max-width:94%; padding:11px 13px; border-radius:var(--radius-md) var(--radius-md) 3px var(--radius-md); background:var(--sample-bubble); color:var(--sample-ink); font-size:12px; line-height:1.45; }
         .practice-entry-preview small { color:var(--text-muted); font-size:10px; }

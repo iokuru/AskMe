@@ -3,30 +3,30 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* light mode theme palette */
-  --bg-page: #f5f4ee;
-  --chrome-bg: #faf9f5;
-  --bg-card: #ffffff;
-  --bg-card-hover: #fcfcf9;
-  --bg-secondary: #e8f6dd;
-  --bg-muted: #efeee7;
-  --surface-raised: #ffffff;
-  --gallery-card: #ffffff;
-  --work-card: #ffffff;
-  --preview-bg: #f6f5ef;
+  --bg-page: #f2ede0;
+  --chrome-bg: #ebe5d5;
+  --bg-card: #fdfcf8;
+  --bg-card-hover: #faf8f1;
+  --bg-secondary: #e2f2d2;
+  --bg-muted: #e9e3d2;
+  --surface-raised: #fdfcf8;
+  --gallery-card: #fdfcf8;
+  --work-card: #fdfcf8;
+  --preview-bg: #f5f2e8;
   --preview-ink: #141712;
-  --preview-border: #e1dfd6;
-  --preview-action-bg: #e3f5d6;
+  --preview-border: #dcd6c6;
+  --preview-action-bg: #e2f2d2;
   --preview-action-ink: #132806;
-  --preview-line: #cfcdc3;
-  --sample-bubble: #eeede5;
+  --preview-line: #c9c2b0;
+  --sample-bubble: #e6e0cf;
   --sample-ink: #141712;
-  --outgoing-bubble: #e6f4dc;
+  --outgoing-bubble: #e2f2d2;
   --outgoing-ink: #132806;
-  --bg-glass: rgba(250, 249, 245, 0.92);
+  --bg-glass: rgba(253, 252, 248, 0.92);
 
   --text-main: #141712;
-  --text-muted: #464c43;
-  --text-subtle: #42483f;
+  --text-muted: #40463d;
+  --text-subtle: #3c4239;
   --text-inverse: #ffffff;
 
   --color-primary: #9fe870;
@@ -68,16 +68,16 @@
   --safe-icon-ink: #14532d;
   --safe-title: #14532d;
 
-  --button-disabled-bg: #ebe9e1;
-  --button-disabled-border: #d7d4ca;
-  --button-disabled-text: #464c43;
-  --surface-translucent: rgba(250, 249, 245, 0.92);
-  --panel-bg: #ffffff;
+  --button-disabled-bg: #e5dfd0;
+  --button-disabled-border: #cfc9b9;
+  --button-disabled-text: #454b42;
+  --surface-translucent: rgba(242, 237, 224, 0.92);
+  --panel-bg: #fdfcf8;
 
-  --border-light: #e4e2da;
-  --border-medium: #ccc9bf;
+  --border-light: #dad4c4;
+  --border-medium: #c1baaa;
   --border-focus: #1e5408;
-  --border-card: #e4e2da;
+  --border-card: #dad4c4;
 
   --shadow-sm: 0 1px 2px rgba(17, 20, 18, 0.05);
   --shadow-card: 0 1px 3px rgba(17, 20, 18, 0.05), 0 1px 2px rgba(17, 20, 18, 0.03);
@@ -94,30 +94,30 @@
 }
 
 [data-theme="dark"], .dark {
-  --bg-page: #101210;
-  --chrome-bg: #151815;
-  --bg-card: #1a1d19;
-  --bg-card-hover: #21251f;
-  --bg-secondary: #242921;
-  --bg-muted: #212520;
-  --surface-raised: #1e221d;
-  --gallery-card: #1c201b;
-  --work-card: #1a1d19;
-  --preview-bg: #f6f7f3;
-  --preview-ink: #20231c;
-  --preview-border: #d6d9d0;
-  --preview-action-bg: #e1e9ce;
-  --preview-action-ink: #28321b;
-  --preview-line: #c4c9bd;
-  --sample-bubble: #e5ebd8;
-  --sample-ink: #282c23;
-  --outgoing-bubble: #394035;
+  --bg-page: #090b09;
+  --chrome-bg: #0e100e;
+  --bg-card: #141714;
+  --bg-card-hover: #1b1f1a;
+  --bg-secondary: #1e241b;
+  --bg-muted: #1b1f1a;
+  --surface-raised: #171b16;
+  --gallery-card: #141714;
+  --work-card: #141714;
+  --preview-bg: #101210;
+  --preview-ink: #eef2ee;
+  --preview-border: #2a2f29;
+  --preview-action-bg: #26311d;
+  --preview-action-ink: #d4f584;
+  --preview-line: #343a32;
+  --sample-bubble: #1b201a;
+  --sample-ink: #eef2ee;
+  --outgoing-bubble: #232b1f;
   --outgoing-ink: #f1f5ed;
-  --bg-glass: rgba(24, 27, 23, 0.92);
+  --bg-glass: rgba(14, 16, 14, 0.92);
 
-  --text-main: #f1f5f3;
-  --text-muted: #b2bcb7;
-  --text-subtle: #aeb8b3;
+  --text-main: #f3f6f3;
+  --text-muted: #aeb6b0;
+  --text-subtle: #a4ada7;
   --text-inverse: #080a0c;
 
   --color-primary: #a9dc35;
@@ -159,16 +159,16 @@
   --safe-icon-ink: #a7f3d0;
   --safe-title: #a7f3d0;
 
-  --button-disabled-bg: #242821;
-  --button-disabled-border: #383d33;
-  --button-disabled-text: #a8b2ac;
-  --surface-translucent: rgba(27, 30, 26, 0.88);
-  --panel-bg: #1b1e1a;
+  --button-disabled-bg: #1a1e19;
+  --button-disabled-border: #2c312b;
+  --button-disabled-text: #a4ada7;
+  --surface-translucent: rgba(14, 16, 14, 0.90);
+  --panel-bg: #141714;
 
-  --border-light: #343831;
-  --border-medium: #4a5044;
+  --border-light: #252924;
+  --border-medium: #3a4038;
   --border-focus: #a9dc35;
-  --border-card: #343831;
+  --border-card: #252924;
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-card: none;
