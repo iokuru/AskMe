@@ -529,13 +529,18 @@ export default function CaregiverPage() {
           padding-top: 12px;
         }
 
+        .auth-intro {
+          min-width: 0;
+        }
+
         .auth-intro h1 {
           margin: 0 0 12px;
-          font-size: clamp(26px, 3.2vw, 38px);
+          font-size: clamp(24px, 3.2vw, 38px);
           line-height: 1.12;
-          letter-spacing: -0.03em;
+          letter-spacing: -0.025em;
           font-weight: 650;
           color: var(--text-main);
+          overflow-wrap: anywhere;
         }
 
         .auth-lede {
@@ -903,7 +908,7 @@ export default function CaregiverPage() {
 
         @media (max-width: 860px) {
           .auth-split {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
           }
         }
 
