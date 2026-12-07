@@ -3,30 +3,30 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* light mode theme palette */
-  --bg-page: #f6f7f8;
-  --chrome-bg: #ffffff;
+  --bg-page: #f5f4ee;
+  --chrome-bg: #faf9f5;
   --bg-card: #ffffff;
-  --bg-card-hover: #fbfcfb;
+  --bg-card-hover: #fcfcf9;
   --bg-secondary: #e8f6dd;
-  --bg-muted: #f1f3f1;
+  --bg-muted: #efeee7;
   --surface-raised: #ffffff;
   --gallery-card: #ffffff;
   --work-card: #ffffff;
-  --preview-bg: #f6f7f6;
-  --preview-ink: #111610;
-  --preview-border: #e1e5e1;
+  --preview-bg: #f6f5ef;
+  --preview-ink: #141712;
+  --preview-border: #e1dfd6;
   --preview-action-bg: #e3f5d6;
   --preview-action-ink: #132806;
-  --preview-line: #cfd5cf;
-  --sample-bubble: #eff2ef;
-  --sample-ink: #111610;
+  --preview-line: #cfcdc3;
+  --sample-bubble: #eeede5;
+  --sample-ink: #141712;
   --outgoing-bubble: #e6f4dc;
   --outgoing-ink: #132806;
-  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-glass: rgba(250, 249, 245, 0.92);
 
-  --text-main: #111610;
-  --text-muted: #464e45;
-  --text-subtle: #424a41;
+  --text-main: #141712;
+  --text-muted: #464c43;
+  --text-subtle: #42483f;
   --text-inverse: #ffffff;
 
   --color-primary: #9fe870;
@@ -68,16 +68,16 @@
   --safe-icon-ink: #14532d;
   --safe-title: #14532d;
 
-  --button-disabled-bg: #f1f2f1;
-  --button-disabled-border: #dcdfdc;
-  --button-disabled-text: #4b524d;
-  --surface-translucent: rgba(255, 255, 255, 0.9);
+  --button-disabled-bg: #ebe9e1;
+  --button-disabled-border: #d7d4ca;
+  --button-disabled-text: #464c43;
+  --surface-translucent: rgba(250, 249, 245, 0.92);
   --panel-bg: #ffffff;
 
-  --border-light: #e4e7e4;
-  --border-medium: #ccd2cc;
+  --border-light: #e4e2da;
+  --border-medium: #ccc9bf;
   --border-focus: #1e5408;
-  --border-card: #e4e7e4;
+  --border-card: #e4e2da;
 
   --shadow-sm: 0 1px 2px rgba(17, 20, 18, 0.05);
   --shadow-card: 0 1px 3px rgba(17, 20, 18, 0.05), 0 1px 2px rgba(17, 20, 18, 0.03);
