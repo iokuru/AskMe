@@ -29,14 +29,14 @@
   --text-subtle: #3c4239;
   --text-inverse: #ffffff;
 
-  --color-primary: #9fe870;
-  --color-primary-hover: #8ed95d;
-  --color-primary-glow: rgba(159, 232, 112, 0.28);
-  --button-on-primary: #132806;
+  --color-primary: #224f09;
+  --color-primary-hover: #183a05;
+  --color-primary-glow: rgba(34, 79, 9, 0.16);
+  --button-on-primary: #ffffff;
   --hero-accent: #224f09;
-  --brand-mark-bg: #9fe870;
-  --brand-mark-ink: #132806;
-  --link-color: #1e5408;
+  --brand-mark-bg: #224f09;
+  --brand-mark-ink: #ffffff;
+  --link-color: #224f09;
 
   --danger-btn-bg: #c92a2a;
   --danger-btn-hover: #a61e1e;
@@ -76,7 +76,7 @@
 
   --border-light: #dad4c4;
   --border-medium: #c1baaa;
-  --border-focus: #1e5408;
+  --border-focus: #224f09;
   --border-card: #dad4c4;
 
   --shadow-sm: 0 1px 2px rgba(17, 20, 18, 0.05);
