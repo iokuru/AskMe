@@ -1,0 +1,27 @@
+{
+  "name": "AskMe | Check before you reply",
+  "short_name": "AskMe",
+  "description": "Upload a screenshot or paste a suspicious SMS, WhatsApp message, link, or UPI ID to verify before acting.",
+  "start_url": "/check",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d0f0d",
+  "theme_color": "#1b5e3a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "share_target": {
+    "action": "/check",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
