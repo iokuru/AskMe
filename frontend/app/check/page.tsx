@@ -24,6 +24,8 @@ import { getOrCreateDeviceId } from "@/lib/device";
 import { saveLastResult } from "@/lib/storage";
 import { saveLocalIncident } from "@/lib/standalone";
 import { inspectLinkOrHandle } from "@/lib/india-data";
+import { decodeQrFromBlob } from "@/lib/qr";
+import { getHindiGuidance } from "@/lib/hindi";
 import {
   requestPresignedUrl,
   uploadImageToS3,
@@ -89,6 +91,7 @@ export default function SeniorPage() {
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [wasImageCheck, setWasImageCheck] = useState(false);
+  const [resultLang, setResultLang] = useState<"en" | "hi">("en");
 
   useEffect(() => {
     const linkFinding = checkedSnippet ? inspectLinkOrHandle(checkedSnippet) : null;
@@ -204,15 +207,12 @@ export default function SeniorPage() {
       setIsSpeaking(false);
       return;
     }
-    const textToSpeak = [
-      result.headline,
-      result.hold_off,
-      result.safe_alternative,
-    ]
-      .filter(Boolean)
-      .join(". ");
+    const hindiCopy = resultLang === "hi" ? getHindiGuidance(result.category, result.severity) : null;
+    const textToSpeak = hindiCopy
+      ? [hindiCopy.headline, hindiCopy.holdOff, hindiCopy.safeAlternative].filter(Boolean).join(". ")
+      : [result.headline, result.hold_off, result.safe_alternative].filter(Boolean).join(". ");
     const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.lang = "en-IN";
+    utterance.lang = resultLang === "hi" ? "hi-IN" : "en-IN";
     utterance.rate = 0.95;
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
@@ -250,16 +250,24 @@ export default function SeniorPage() {
       let objectKey: string | undefined;
       let thumbnailDataUrl: string | undefined;
       let extractedText = "";
+      let decodedQr = "";
 
       if (activeFile) {
         setFlowState("extracting");
         window.scrollTo({ top: 0, behavior: "smooth" });
         const { blob } = await downscaleImage(activeFile);
 
-        try {
-          extractedText = await extractTextInBrowser(blob);
-        } catch (ocrErr) {
-          console.warn("Client-side OCR warning:", ocrErr);
+        const [ocrResult, qrResult] = await Promise.allSettled([
+          extractTextInBrowser(blob),
+          decodeQrFromBlob(blob),
+        ]);
+        if (ocrResult.status === "fulfilled") {
+          extractedText = ocrResult.value;
+        } else {
+          console.warn("Client-side OCR warning:", ocrResult.reason);
+        }
+        if (qrResult.status === "fulfilled" && qrResult.value) {
+          decodedQr = `QR code link: ${qrResult.value}`;
         }
 
         if (config.apiUrl) {
@@ -275,7 +283,7 @@ export default function SeniorPage() {
         }
       }
 
-      const combinedText = [extractedText.trim(), activeText].filter(Boolean).join("\n");
+      const combinedText = [decodedQr, extractedText.trim(), activeText].filter(Boolean).join("\n");
       if (!combinedText) {
         setErrorMessage("No readable text was found in this image. Try cropping closer to the message or paste the text directly.");
         setFlowState("error");
@@ -507,15 +515,37 @@ export default function SeniorPage() {
               <div className="verdict-meta">
                 <span className={`severity-indicator severity-${result.severity.toLowerCase()}`}>
                   <i />
-                  {result.severity === "HIGH"
+                  {resultLang === "hi"
+                    ? getHindiGuidance(result.category, result.severity).severityLabel
+                    : result.severity === "HIGH"
                     ? "High risk"
                     : result.severity === "MEDIUM"
                     ? "Needs caution"
                     : "Looks routine"}
                 </span>
                 {result.category && (
-                  <span className="category-label">{formatCategory(result.category)}</span>
+                  <span className="category-label">
+                    {resultLang === "hi"
+                      ? getHindiGuidance(result.category, result.severity).categoryLabel
+                      : formatCategory(result.category)}
+                  </span>
                 )}
+                <div className="lang-toggle" role="group" aria-label="Guidance language">
+                  <button
+                    type="button"
+                    className={`lang-btn ${resultLang === "en" ? "lang-active" : ""}`}
+                    onClick={() => setResultLang("en")}
+                  >
+                    English
+                  </button>
+                  <button
+                    type="button"
+                    className={`lang-btn ${resultLang === "hi" ? "lang-active" : ""}`}
+                    onClick={() => setResultLang("hi")}
+                  >
+                    हिन्दी
+                  </button>
+                </div>
                 <button
                   type="button"
                   className="listen-btn"
@@ -532,26 +562,50 @@ export default function SeniorPage() {
               <div className="result-main">
                 <header className="result-header">
                   <h1 className="result-title">
-                    {result.headline || "Here is what to do next."}
+                    {resultLang === "hi"
+                      ? getHindiGuidance(result.category, result.severity).headline
+                      : result.headline || "Here is what to do next."}
                   </h1>
                   <p className="result-subtitle">
-                    {result.what_this_is || "Review these steps before responding or sharing personal details."}
+                    {resultLang === "hi"
+                      ? getHindiGuidance(result.category, result.severity).whatThisIs
+                      : result.what_this_is || "Review these steps before responding or sharing personal details."}
                   </p>
                 </header>
 
                 <HoldOffCard
-                  advice={result.hold_off || result.what_to_do_next || ""}
+                  title={resultLang === "hi" ? getHindiGuidance(result.category, result.severity).holdOffTitle : undefined}
+                  advice={
+                    resultLang === "hi"
+                      ? getHindiGuidance(result.category, result.severity).holdOff
+                      : result.hold_off || result.what_to_do_next || ""
+                  }
                   severity={result.severity}
                 />
 
                 {result.what_to_do_next && result.hold_off && result.what_to_do_next !== result.hold_off && (
                   <div className="steps-card">
-                    <h2 className="steps-title">Recommended next steps</h2>
-                    <p className="steps-text">{result.what_to_do_next}</p>
+                    <h2 className="steps-title">
+                      {resultLang === "hi"
+                        ? getHindiGuidance(result.category, result.severity).stepsTitle
+                        : "Recommended next steps"}
+                    </h2>
+                    <p className="steps-text">
+                      {resultLang === "hi"
+                        ? getHindiGuidance(result.category, result.severity).nextSteps
+                        : result.what_to_do_next}
+                    </p>
                   </div>
                 )}
 
-                <AlternativeCard action={result.safe_alternative} />
+                <AlternativeCard
+                  title={resultLang === "hi" ? getHindiGuidance(result.category, result.severity).safeTitle : undefined}
+                  action={
+                    resultLang === "hi"
+                      ? getHindiGuidance(result.category, result.severity).safeAlternative
+                      : result.safe_alternative
+                  }
+                />
 
                 {result.signals && result.signals.length > 0 && (
                   <div className="signals-panel">
@@ -960,7 +1014,8 @@ export default function SeniorPage() {
         .verdict-meta {
           display: inline-flex;
           align-items: center;
-          gap: 12px;
+          flex-wrap: wrap;
+          gap: 10px 12px;
           font-size: 13px;
         }
 
@@ -1014,6 +1069,30 @@ export default function SeniorPage() {
 
         .listen-btn:hover {
           border-color: var(--border-medium);
+        }
+
+        .lang-toggle {
+          display: inline-flex;
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          background: var(--chrome-bg);
+          overflow: hidden;
+        }
+
+        .lang-btn {
+          border: 0;
+          background: transparent;
+          color: var(--text-muted);
+          padding: 5px 10px;
+          font-size: 12px;
+          font-weight: 560;
+          cursor: pointer;
+        }
+
+        .lang-active {
+          background: var(--gallery-card);
+          color: var(--text-main);
+          font-weight: 640;
         }
 
         .result-grid {

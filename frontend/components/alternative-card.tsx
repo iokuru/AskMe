@@ -2,12 +2,13 @@ import React from "react";
 
 export interface AlternativeCardProps {
   action: string;
+  title?: string;
 }
 
-export function AlternativeCard({ action }: AlternativeCardProps) {
+export function AlternativeCard({ action, title = "A safe alternative action" }: AlternativeCardProps) {
   return (
     <div className="alternative-card">
-      <h2 className="alternative-title">A safe alternative action</h2>
+      <h2 className="alternative-title">{title}</h2>
       <p className="alternative-action">{action}</p>
 
       <style jsx>{`

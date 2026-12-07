@@ -3,9 +3,10 @@ import React from "react";
 export interface HoldOffCardProps {
   advice: string;
   severity?: "HIGH" | "MEDIUM" | "LOW";
+  title?: string;
 }
 
-export function HoldOffCard({ advice, severity = "HIGH" }: HoldOffCardProps) {
+export function HoldOffCard({ advice, severity = "HIGH", title = "Hold off on this right now" }: HoldOffCardProps) {
   const accent =
     severity === "LOW"
       ? "var(--color-safe-border)"
@@ -15,7 +16,7 @@ export function HoldOffCard({ advice, severity = "HIGH" }: HoldOffCardProps) {
 
   return (
     <div className="hold-card" style={{ borderLeftColor: accent }}>
-      <h2 className="hold-title">Hold off on this right now</h2>
+      <h2 className="hold-title">{title}</h2>
       <p className="hold-advice">{advice}</p>
 
       <style jsx>{`

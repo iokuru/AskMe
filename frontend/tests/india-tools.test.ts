@@ -4,6 +4,7 @@ import {
   OFFICIAL_INDIA_DIRECTORY,
   RECOVERY_SCENARIOS,
 } from "../lib/india-data";
+import { getHindiGuidance } from "../lib/hindi";
 
 describe("india link and UPI inspector", () => {
   it("flags .apk installer links as dangerous", () => {
@@ -72,5 +73,15 @@ describe("india link and UPI inspector", () => {
     expect(OFFICIAL_INDIA_DIRECTORY.some((entry) => entry.phone === "1930")).toBe(true);
     expect(OFFICIAL_INDIA_DIRECTORY.some((entry) => entry.domain === "sancharsaathi.gov.in")).toBe(true);
     expect(RECOVERY_SCENARIOS.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("provides Hindi translations for bank and digital arrest categories", () => {
+    const bankHi = getHindiGuidance("bank", "HIGH");
+    expect(bankHi.severityLabel).toBe("गंभीर जोखिम");
+    expect(bankHi.holdOff).toContain("UPI PIN");
+
+    const arrestHi = getHindiGuidance("tax", "HIGH");
+    expect(arrestHi.categoryLabel).toContain("डिजिटल अरेस्ट");
+    expect(arrestHi.safeAlternative).toContain("1930");
   });
 });
