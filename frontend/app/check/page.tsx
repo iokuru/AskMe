@@ -23,7 +23,8 @@ import { loadAppConfig } from "@/lib/config";
 import { getOrCreateDeviceId } from "@/lib/device";
 import { saveLastResult } from "@/lib/storage";
 import { saveLocalIncident } from "@/lib/standalone";
-import { inspectLinkOrHandle } from "@/lib/india-data";
+import { extractRegistrableDomain, inspectLinkOrHandle, lookupDomainRegistrationRdap, type DomainAgeLookupResult } from "@/lib/india-data";
+import { analyzePaymentReceiptSignals, inspectImageMetadataBytes, type ReceiptForensicsReport } from "@/lib/receipt-forensics";
 import { decodeQrFromBlob } from "@/lib/qr";
 import { getHindiGuidance } from "@/lib/hindi";
 import {
@@ -92,12 +93,12 @@ export default function SeniorPage() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [wasImageCheck, setWasImageCheck] = useState(false);
   const [resultLang, setResultLang] = useState<"en" | "hi">("en");
+  const [receiptCheck, setReceiptCheck] = useState<ReceiptForensicsReport | null>(null);
+  const [rdapResult, setRdapResult] = useState<DomainAgeLookupResult | null>(null);
+  const [rdapLoading, setRdapLoading] = useState(false);
 
   useEffect(() => {
-    const linkFinding = checkedSnippet ? inspectLinkOrHandle(checkedSnippet) : null;
-  const showInlineLinkFinding = Boolean(linkFinding && linkFinding.kind !== "empty" && linkFinding.kind !== "unknown");
-
-  return () => {
+    return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -127,16 +128,23 @@ export default function SeniorPage() {
     }
     const requestedScenario = params.get("scenario") || params.get("example");
     const requestedText = params.get("text");
+    const sharedTitle = params.get("title");
+    const sharedUrl = params.get("url");
+    const combinedSharedText = [sharedTitle?.trim(), requestedText?.trim(), sharedUrl?.trim()]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+
     if (requestedScenario) {
       const match = sampleScenarios.find((s) => s.id === requestedScenario);
       const textToRun = match ? match.message : requestedScenario;
       setPastedMessage(textToRun);
       setInputMode("text");
       void executeCheck(textToRun, initialCountry);
-    } else if (requestedText && requestedText.trim()) {
-      setPastedMessage(requestedText.trim());
+    } else if (combinedSharedText) {
+      setPastedMessage(combinedSharedText);
       setInputMode("text");
-      void executeCheck(requestedText.trim(), initialCountry);
+      void executeCheck(combinedSharedText, initialCountry);
     } else if (params.get("autofrom") === "home") {
       try {
         const pendingDataUrl = window.sessionStorage.getItem("askme_pending_image");
@@ -190,6 +198,9 @@ export default function SeniorPage() {
     }
     setIsSpeaking(false);
     setWasImageCheck(false);
+    setReceiptCheck(null);
+    setRdapResult(null);
+    setRdapLoading(false);
     handleClearFile();
     setContextText("");
     setPastedMessage("");
@@ -251,10 +262,17 @@ export default function SeniorPage() {
       let thumbnailDataUrl: string | undefined;
       let extractedText = "";
       let decodedQr = "";
+      let editorMarkers: string[] = [];
 
       if (activeFile) {
         setFlowState("extracting");
         window.scrollTo({ top: 0, behavior: "smooth" });
+        try {
+          const rawBytes = await activeFile.arrayBuffer();
+          editorMarkers = inspectImageMetadataBytes(rawBytes);
+        } catch {
+          editorMarkers = [];
+        }
         const { blob } = await downscaleImage(activeFile);
 
         const [ocrResult, qrResult] = await Promise.allSettled([
@@ -290,6 +308,10 @@ export default function SeniorPage() {
         return;
       }
 
+      const forensics = analyzePaymentReceiptSignals(combinedText, editorMarkers);
+      setReceiptCheck(forensics.verdict ? forensics : null);
+      setRdapResult(null);
+      setRdapLoading(false);
       setCheckedSnippet(combinedText);
       setFlowState("analyzing");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -355,6 +377,21 @@ export default function SeniorPage() {
 
   const linkFinding = checkedSnippet ? inspectLinkOrHandle(checkedSnippet) : null;
   const showInlineLinkFinding = Boolean(linkFinding && linkFinding.kind !== "empty" && linkFinding.kind !== "unknown");
+  const inlineRegistrableDomain =
+    linkFinding?.kind === "url" && linkFinding.extractedTarget
+      ? extractRegistrableDomain(linkFinding.extractedTarget)
+      : null;
+
+  const handleInlineRdapLookup = async () => {
+    if (!inlineRegistrableDomain || rdapLoading) return;
+    setRdapLoading(true);
+    try {
+      const lookup = await lookupDomainRegistrationRdap(inlineRegistrableDomain);
+      setRdapResult(lookup);
+    } finally {
+      setRdapLoading(false);
+    }
+  };
 
   return (
     <Shell activeSection="senior">
@@ -621,6 +658,19 @@ export default function SeniorPage() {
                   </div>
                 )}
 
+                {receiptCheck && receiptCheck.verdict && (
+                  <div className={`inline-link-card verdict-${receiptCheck.verdict.toLowerCase()}`}>
+                    <div className="inline-link-head">
+                      <strong>Payment receipt check</strong>
+                      {receiptCheck.editorMarkers.length > 0 ? (
+                        <span>{receiptCheck.editorMarkers.join(", ")}</span>
+                      ) : null}
+                    </div>
+                    <p className="inline-link-headline">{receiptCheck.headline}</p>
+                    <p className="inline-link-desc">{receiptCheck.explanation}</p>
+                  </div>
+                )}
+
                 {showInlineLinkFinding && linkFinding && (
                   <div className={`inline-link-card verdict-${linkFinding.verdict.toLowerCase()}`}>
                     <div className="inline-link-head">
@@ -629,6 +679,25 @@ export default function SeniorPage() {
                     </div>
                     <p className="inline-link-headline">{linkFinding.headline}</p>
                     <p className="inline-link-desc">{linkFinding.explanation}</p>
+                    {inlineRegistrableDomain && (
+                      <div className="inline-rdap-wrap">
+                        <button
+                          type="button"
+                          className="inline-rdap-btn"
+                          onClick={handleInlineRdapLookup}
+                          disabled={rdapLoading}
+                        >
+                          {rdapLoading
+                            ? `Checking ${inlineRegistrableDomain} age...`
+                            : `Check domain age (${inlineRegistrableDomain})`}
+                        </button>
+                        {rdapResult && (
+                          <p className={`inline-rdap-note rdap-${rdapResult.status}`} role="status">
+                            {rdapResult.message}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -852,7 +921,7 @@ export default function SeniorPage() {
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: #5d8c27;
+          background: var(--color-primary);
         }
 
         .footer-actions {
@@ -1251,6 +1320,45 @@ export default function SeniorPage() {
           font-size: 13px;
           line-height: 1.5;
           color: var(--text-muted);
+        }
+
+        .inline-rdap-wrap {
+          margin-top: 6px;
+          display: grid;
+          gap: 6px;
+          justify-items: start;
+        }
+
+        .inline-rdap-btn {
+          padding: 6px 11px;
+          border-radius: 6px;
+          border: 1px solid var(--border-light);
+          background: var(--bg-page);
+          color: var(--text-main);
+          font-size: 12px;
+          font-weight: 560;
+          cursor: pointer;
+          font-family: inherit;
+        }
+
+        .inline-rdap-btn:hover:not(:disabled) {
+          border-color: var(--border-medium);
+          background: var(--bg-card-hover);
+        }
+
+        .inline-rdap-note {
+          margin: 0;
+          font-size: 12.5px;
+          line-height: 1.45;
+          color: var(--text-main);
+        }
+
+        .rdap-new {
+          color: var(--danger-title);
+        }
+
+        .rdap-established {
+          color: var(--safe-title);
         }
 
         .exif-privacy-note {

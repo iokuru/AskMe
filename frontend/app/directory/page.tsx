@@ -1,16 +1,20 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/shell";
 import {
   OFFICIAL_INDIA_DIRECTORY,
+  extractRegistrableDomain,
   inspectLinkOrHandle,
+  lookupDomainRegistrationRdap,
   type DirectoryEntry,
+  type DomainAgeLookupResult,
 } from "@/lib/india-data";
 import {
   ArrowRight,
   Check,
+  Clock,
   Copy,
   ExternalLink,
   Phone,
@@ -40,8 +44,33 @@ export default function DirectoryPage() {
   const [dirSearch, setDirSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<"All" | DirectoryEntry["category"]>("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [rdapResult, setRdapResult] = useState<DomainAgeLookupResult | null>(null);
+  const [rdapLoading, setRdapLoading] = useState(false);
 
   const inspection = useMemo(() => inspectLinkOrHandle(queryInput), [queryInput]);
+  const registrableDomain = useMemo(
+    () =>
+      inspection.kind === "url" && inspection.extractedTarget
+        ? extractRegistrableDomain(inspection.extractedTarget)
+        : null,
+    [inspection]
+  );
+
+  useEffect(() => {
+    setRdapResult(null);
+    setRdapLoading(false);
+  }, [queryInput]);
+
+  const handleDomainAgeCheck = async () => {
+    if (!registrableDomain || rdapLoading) return;
+    setRdapLoading(true);
+    try {
+      const lookup = await lookupDomainRegistrationRdap(registrableDomain);
+      setRdapResult(lookup);
+    } finally {
+      setRdapLoading(false);
+    }
+  };
 
   const filteredDirectory = useMemo(() => {
     const q = dirSearch.trim().toLowerCase();
@@ -134,6 +163,28 @@ export default function DirectoryPage() {
             </div>
             <p className="verdict-desc">{inspection.explanation}</p>
             <p className="verdict-next">{inspection.nextStep}</p>
+            {registrableDomain && (
+              <div className="rdap-row">
+                <button
+                  type="button"
+                  className="rdap-btn"
+                  onClick={handleDomainAgeCheck}
+                  disabled={rdapLoading}
+                >
+                  <Clock size={14} aria-hidden="true" />
+                  <span>
+                    {rdapLoading
+                      ? `Checking ${registrableDomain} age...`
+                      : `Check domain age (${registrableDomain})`}
+                  </span>
+                </button>
+                {rdapResult && (
+                  <p className={`rdap-note rdap-${rdapResult.status}`} role="status">
+                    {rdapResult.message}
+                  </p>
+                )}
+              </div>
+            )}
             {(inspection.kind === "unknown" || queryInput.trim().length > 35) && (
               <Link
                 href={`/check?text=${encodeURIComponent(queryInput.trim())}`}
@@ -391,6 +442,59 @@ export default function DirectoryPage() {
           margin: 0;
           font-size: 13px;
           color: var(--text-muted);
+        }
+
+        .rdap-row {
+          margin-top: 6px;
+          display: grid;
+          gap: 8px;
+          justify-items: start;
+        }
+
+        .rdap-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 7px 12px;
+          border-radius: 6px;
+          border: 1px solid var(--border-light);
+          background: var(--gallery-card);
+          color: var(--text-main);
+          font-size: 12.5px;
+          font-weight: 560;
+          cursor: pointer;
+          font-family: inherit;
+        }
+
+        .rdap-btn:hover:not(:disabled) {
+          border-color: var(--border-medium);
+          background: var(--bg-card-hover);
+        }
+
+        .rdap-btn:disabled {
+          opacity: 0.7;
+          cursor: wait;
+        }
+
+        .rdap-note {
+          margin: 0;
+          padding: 8px 11px;
+          border-radius: 6px;
+          border: 1px solid var(--border-light);
+          background: var(--gallery-card);
+          font-size: 12.5px;
+          line-height: 1.45;
+          color: var(--text-main);
+        }
+
+        .rdap-new {
+          border-color: var(--color-danger-border);
+          color: var(--danger-title);
+        }
+
+        .rdap-established {
+          border-color: var(--color-safe-border);
+          color: var(--safe-title);
         }
 
         :global(.route-full-check) {

@@ -600,3 +600,182 @@ export const RECOVERY_SCENARIOS: RecoveryScenario[] = [
     ],
   },
 ];
+
+export interface DomainAgeLookupResult {
+  status: "established" | "new" | "unlisted" | "unavailable" | "error";
+  domain: string;
+  registeredOn?: string;
+  ageDays?: number;
+  registrar?: string;
+  message: string;
+}
+
+const MULTI_PART_TLDS = new Set([
+  "co.in",
+  "gov.in",
+  "nic.in",
+  "ac.in",
+  "org.in",
+  "net.in",
+  "gen.in",
+  "res.in",
+  "edu.in",
+  "co.uk",
+  "org.uk",
+  "com.au",
+  "co.jp",
+]);
+
+export function extractRegistrableDomain(rawHost: string): string | null {
+  const cleaned = rawHost.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0].split(":")[0].replace(/^\.+|\.+$/g, "");
+  if (!cleaned || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(cleaned)) {
+    return null;
+  }
+  const labels = cleaned.split(".").filter(Boolean);
+  if (labels.length < 2) {
+    return null;
+  }
+  if (labels.length >= 3) {
+    const tailTwo = `${labels[labels.length - 2]}.${labels[labels.length - 1]}`;
+    if (MULTI_PART_TLDS.has(tailTwo)) {
+      return labels.slice(-3).join(".");
+    }
+  }
+  return labels.slice(-2).join(".");
+}
+
+function formatDomainAgeLabel(ageDays: number): string {
+  if (ageDays < 1) return "today";
+  if (ageDays === 1) return "1 day ago";
+  if (ageDays < 60) return `${ageDays} days ago`;
+  const months = Math.floor(ageDays / 30);
+  if (months < 12) return `${months} month${months === 1 ? "" : "s"} ago`;
+  const years = Math.floor(ageDays / 365);
+  return `${years} year${years === 1 ? "" : "s"} ago`;
+}
+
+function extractRegistrarName(data: Record<string, unknown>): string | undefined {
+  const entities = Array.isArray(data.entities) ? data.entities : [];
+  for (const rawEntity of entities) {
+    if (!rawEntity || typeof rawEntity !== "object") continue;
+    const entity = rawEntity as Record<string, unknown>;
+    const roles = Array.isArray(entity.roles) ? entity.roles : [];
+    if (!roles.includes("registrar")) continue;
+    const vcard = Array.isArray(entity.vcardArray) ? entity.vcardArray : [];
+    const fields = Array.isArray(vcard[1]) ? vcard[1] : [];
+    for (const field of fields) {
+      if (Array.isArray(field) && field[0] === "fn" && typeof field[3] === "string" && field[3].trim()) {
+        return field[3].trim();
+      }
+    }
+  }
+  return undefined;
+}
+
+export function parseRdapRegistrationResult(
+  domain: string,
+  payload: unknown,
+  nowMs: number = Date.now()
+): DomainAgeLookupResult {
+  if (!payload || typeof payload !== "object") {
+    return {
+      status: "unlisted",
+      domain,
+      message: `No registration date found in RDAP response for ${domain}.`,
+    };
+  }
+
+  const record = payload as Record<string, unknown>;
+  const events = Array.isArray(record.events) ? record.events : [];
+  const regEvent = events.find((item) => {
+    if (!item || typeof item !== "object") return false;
+    const ev = item as Record<string, unknown>;
+    return ev.eventAction === "registration" && typeof ev.eventDate === "string";
+  }) as { eventDate?: string } | undefined;
+
+  if (!regEvent?.eventDate) {
+    return {
+      status: "unlisted",
+      domain,
+      message: `RDAP returned no creation date for ${domain}. Verify it manually before signing in.`,
+    };
+  }
+
+  const parsedMs = Date.parse(regEvent.eventDate);
+  if (Number.isNaN(parsedMs)) {
+    return {
+      status: "unlisted",
+      domain,
+      message: `Could not parse RDAP registration timestamp for ${domain}.`,
+    };
+  }
+
+  const ageDays = Math.max(0, Math.floor((nowMs - parsedMs) / 86400000));
+  const registeredOn = new Date(parsedMs).toISOString().slice(0, 10);
+  const registrar = extractRegistrarName(record);
+  const registrarSuffix = registrar ? ` · Registrar: ${registrar}` : "";
+
+  if (ageDays < 60) {
+    return {
+      status: "new",
+      domain,
+      registeredOn,
+      ageDays,
+      registrar,
+      message: `Newly registered domain: ${domain} was created ${formatDomainAgeLabel(ageDays)} (${registeredOn})${registrarSuffix}. Treat urgent bank or KYC requests from fresh domains as high risk.`,
+    };
+  }
+
+  return {
+    status: "established",
+    domain,
+    registeredOn,
+    ageDays,
+    registrar,
+    message: `${domain} was first registered ${formatDomainAgeLabel(ageDays)} (${registeredOn})${registrarSuffix}. Still confirm the exact spelling matches the official site.`,
+  };
+}
+
+export async function lookupDomainRegistrationRdap(rawHost: string): Promise<DomainAgeLookupResult> {
+  const domain = extractRegistrableDomain(rawHost);
+  if (!domain) {
+    return {
+      status: "unavailable",
+      domain: rawHost,
+      message: "Live domain age check is only available for domain names, not raw IP addresses.",
+    };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
+      headers: { Accept: "application/rdap+json, application/json" },
+      signal: controller.signal,
+    });
+    if (res.status === 404) {
+      return {
+        status: "unlisted",
+        domain,
+        message: `RDAP found no registration record for ${domain}.`,
+      };
+    }
+    if (!res.ok) {
+      return {
+        status: "error",
+        domain,
+        message: `RDAP registry returned status ${res.status} for ${domain}.`,
+      };
+    }
+    const json = await res.json();
+    return parseRdapRegistrationResult(domain, json);
+  } catch {
+    return {
+      status: "error",
+      domain,
+      message: `Could not reach public RDAP servers to check ${domain} right now.`,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
