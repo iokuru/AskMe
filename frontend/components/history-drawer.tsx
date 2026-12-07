@@ -122,7 +122,7 @@ export function HistoryDrawer() {
         }
 
         .history-toggle-btn:hover {
-          color: var(--color-primary);
+          color: var(--link-color);
         }
 
         .history-overlay {

@@ -112,7 +112,7 @@ export function PreviewCard({
           height: 36px;
           border-radius: var(--radius-sm);
           background-color: var(--bg-secondary);
-          color: var(--color-primary);
+          color: var(--link-color);
           flex-shrink: 0;
         }
 

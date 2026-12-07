@@ -57,8 +57,8 @@ export function Chip({
 
         .chip-primary {
           background-color: var(--bg-secondary);
-          color: var(--color-primary);
-          border: 1px solid rgba(29, 107, 79, 0.2);
+          color: var(--link-color);
+          border: 1px solid rgba(30, 84, 8, 0.22);
         }
       `}</style>
     </span>

@@ -72,7 +72,7 @@ export function InputField({
         }
 
         .field-control:focus {
-          border-color: var(--color-primary);
+          border-color: var(--border-focus);
         }
 
         .field-error {
@@ -162,7 +162,7 @@ export function TextAreaField({
         }
 
         .field-control:focus {
-          border-color: var(--color-primary);
+          border-color: var(--border-focus);
         }
 
         .field-error {

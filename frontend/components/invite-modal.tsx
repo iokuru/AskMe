@@ -230,7 +230,7 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
           align-items: center;
           justify-content: space-between;
           background-color: var(--bg-secondary);
-          border: 2px dashed var(--color-primary);
+          border: 2px dashed var(--link-color);
           padding: 16px 20px;
           border-radius: var(--radius-md);
         }
@@ -240,7 +240,7 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
           font-size: 2rem;
           font-weight: 800;
           letter-spacing: 0.25em;
-          color: var(--color-primary);
+          color: var(--link-color);
         }
 
         .copy-btn {
@@ -273,7 +273,7 @@ export function InviteModal({ token, onClose }: InviteModalProps) {
         }
 
         .telegram-icon {
-          color: var(--color-primary);
+          color: var(--link-color);
           margin-top: 2px;
           flex: none;
         }

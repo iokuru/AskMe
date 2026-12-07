@@ -124,7 +124,7 @@ export function Button({
 
         .btn-outline:hover:not(:disabled) {
           background-color: var(--surface-raised);
-          border-color: var(--color-primary);
+          border-color: var(--link-color);
         }
 
         .btn-danger {

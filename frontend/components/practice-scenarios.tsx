@@ -114,7 +114,7 @@ export function PracticeScenarios({ onSelectScenario }: PracticeScenariosProps) 
         .scenario-cat {
           font-size: 12px;
           font-weight: 600;
-          color: var(--color-primary);
+          color: var(--link-color);
         }
 
         .scenario-name {
@@ -146,8 +146,8 @@ export function PracticeScenarios({ onSelectScenario }: PracticeScenariosProps) 
         }
 
         .scenario-row:hover .scenario-go {
-          color: var(--color-primary);
-          border-color: var(--color-primary);
+          color: var(--link-color);
+          border-color: var(--link-color);
         }
       `}</style>
     </div>

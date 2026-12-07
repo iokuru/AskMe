@@ -343,7 +343,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         }
 
         .palette-row-active .palette-row-icon {
-          color: var(--color-primary);
+          color: var(--link-color);
         }
 
         .palette-row-text {

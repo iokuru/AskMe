@@ -333,8 +333,8 @@ export function IncidentCard({
         }
 
         .ack-btn:hover:not(:disabled) {
-          border-color: var(--color-primary);
-          color: var(--color-primary);
+          border-color: var(--link-color);
+          color: var(--link-color);
         }
 
         .resolve-btn {
