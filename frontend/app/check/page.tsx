@@ -323,11 +323,42 @@ export default function SeniorPage() {
       });
 
       const completed = await pollIncidentResult(intakeRes.incident_id);
-      if (!config.apiUrl && thumbnailDataUrl) {
-        saveLocalIncident(completed, getOrCreateDeviceId(), thumbnailDataUrl);
+      const inlineLinkCheck = inspectLinkOrHandle(combinedText);
+      let finalResult = { ...completed, signals: [...(completed.signals || [])] };
+
+      if (forensics.verdict === "DANGER") {
+        finalResult.severity = "HIGH";
+        finalResult.headline = forensics.headline;
+        finalResult.what_this_is = forensics.explanation;
+        finalResult.hold_off =
+          "Do not release goods, send refunds, or trust this screenshot yet. Verify the settled credit in your own bank or UPI app history.";
+        if (!finalResult.signals.includes(forensics.headline)) {
+          finalResult.signals.unshift(forensics.headline);
+        }
+      } else if (inlineLinkCheck.verdict === "DANGER" && finalResult.severity === "LOW") {
+        finalResult.severity = "MEDIUM";
+        finalResult.headline = inlineLinkCheck.headline;
+        finalResult.what_this_is = inlineLinkCheck.explanation;
+        finalResult.hold_off = inlineLinkCheck.nextStep;
+        if (!finalResult.signals.includes(inlineLinkCheck.headline)) {
+          finalResult.signals.unshift(inlineLinkCheck.headline);
+        }
+      } else if (forensics.verdict === "CAUTION" && finalResult.severity === "LOW") {
+        finalResult.severity = "MEDIUM";
+        finalResult.headline = forensics.headline;
+        finalResult.what_this_is = forensics.explanation;
+        finalResult.hold_off =
+          "Confirm the actual money credit and UTR reference inside your own UPI or bank passbook before acting.";
+        if (!finalResult.signals.includes(forensics.headline)) {
+          finalResult.signals.unshift(forensics.headline);
+        }
       }
-      saveLastResult(completed);
-      setResult(completed);
+
+      if (!config.apiUrl && thumbnailDataUrl) {
+        saveLocalIncident(finalResult, getOrCreateDeviceId(), thumbnailDataUrl);
+      }
+      saveLastResult(finalResult);
+      setResult(finalResult);
       setFlowState("result");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: unknown) {

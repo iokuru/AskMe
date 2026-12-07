@@ -175,7 +175,10 @@ export function Dropzone({ onFileSelect, onTextPaste, disabled = false }: Dropzo
           </button>
         </div>
 
-        <p className="dropzone-paste">or paste directly with Ctrl + V / ⌘ + V</p>
+        <p className="dropzone-paste">
+          or paste directly with <span style={{ whiteSpace: "nowrap" }}>Ctrl + V</span> /{" "}
+          <span style={{ whiteSpace: "nowrap" }}>⌘ + V</span>
+        </p>
         {fileError && <p className="dropzone-error" role="alert">{fileError}</p>}
       </div>
 

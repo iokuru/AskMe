@@ -75,8 +75,8 @@ const otpRequestRegex = /\b((share|send|tell|give|provide|read)\s*(me|us|back)?\
 const authorityRegex = /\b(internal\s*revenue\s*service|irs|federal\s*trade\s*commission|ftc|social\s*security\s*administration|ssa|hmrc|australian\s*taxation\s*office|ato|federal\s*police|sheriff|police\s*department|fbi|customs\s*and\s*border|microsoft\s*(support|security\s*alert|helpdesk|technician|warning|defender)|apple\s*support|windows\s*defender|geek\s*squad|arrest\s*warrant|criminal\s*charges?|threat\s*of\s*arrest|court\s*summons|asset\s*freeze|account\s*closure|jail\s*time|legal\s*action\s*taken)\b/i;
 const untraceablePaymentRegex = /\b(gift\s*cards?|apple\s*gift\s*card|itunes\s*card|google\s*play\s*card|steam\s*card|target\s*gift\s*card|vanilla\s*visa|bitcoin|crypto|cryptocurrency|btc|usdt|eth|bitcoin\s*atm|western\s*union|moneygram|wire(\s*transfer)?|cash\s*in\s*mail|courier\s*pickup|prepaid\s*card|green\s*dot|need\s*\$?\d+.*for\s*(clearance|flight|tickets|emergency|hospital))\b/i;
 const shortenerRegex = /\b(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|rb\.gy|ow\.ly|buff\.ly|rebrand\.ly)\/[a-zA-Z0-9_-]+/i;
-const lookalikeRegex = /\b([a-zA-Z0-9-]+-(bank|paypal|usps|auspost|ups|fedex|amazon|apple|netflix|chase|wellsfargo|verify|security|login|update)|(bank|paypal|usps|auspost|ups|fedex|amazon|apple|netflix|chase|wellsfargo|verify|security|login|update)-[a-zA-Z0-9-]+)\.(com|net|org|xyz|top|link|live|info|example)\b/i;
-const suspiciousTldRegex = /https?:\/\/[a-zA-Z0-9.-]+\.(xyz|top|tk|ml|ga|cf|click|loan|work|buzz|club|online)(\b|\/)/i;
+const lookalikeRegex = /\b([a-zA-Z0-9-]+-(bank|paypal|usps|auspost|ups|fedex|amazon|apple|netflix|chase|wellsfargo|verify|security|login|update|sbi|hdfc|icici|axis|kotak|pnb|paytm|phonepe|gpay|upi|kyc|aadhaar|pan|reward|cashback|indiapost|indpost|bescom|challan)|(bank|paypal|usps|auspost|ups|fedex|amazon|apple|netflix|chase|wellsfargo|verify|security|login|update|sbi|hdfc|icici|axis|kotak|pnb|paytm|phonepe|gpay|upi|kyc|aadhaar|pan|reward|cashback|indiapost|indpost|bescom|challan)-[a-zA-Z0-9-]+)\.(com|net|org|in|co|xyz|top|link|live|info|example|site|online|club|click|vip|app|icu)\b/i;
+const suspiciousTldRegex = /https?:\/\/[a-zA-Z0-9.-]+\.(xyz|top|tk|ml|ga|cf|click|loan|work|buzz|club|online|icu|vip)(\b|\/)/i;
 const piiRegex = /\b(social\s*security\s*number|ssn|cvv|cvc|card\s*number|expiration\s*date|exp\s*date|driver'?s\s*licen[sc]e|passport\s*number|routing\s*number|direct\s*deposit\s*information|mothers?\s*maiden\s*name|date\s*of\s*birth|dob)\b/i;
 const urgencyRegex = /\b(urgent|urgently|immediate|immediately|right\s*now|within\s+\d+\s+(minutes?|hours?|days?)|before\s*midnight|by\s*tonight|act\s*now|hurry|quickly|quick|asap|fast|promptly|final\s*notice|last\s*warning|expires?\s*(today|tonight)|deadline|action\s*required|suspended\s*today|account\s*suspension|immediate\s*action)\b/i;
 
@@ -344,7 +344,7 @@ export function analyzeMessageLocally(
   if (shortenerRegex.test(combined)) {
     addSignal(20, "uses a hidden shortened link to obscure destination");
   } else if (lookalikeRegex.test(combined) || suspiciousTldRegex.test(combined)) {
-    addSignal(20, "uses an imitation domain or suspicious website extension");
+    addSignal(35, "uses an imitation domain or suspicious website extension");
   }
   if (piiRegex.test(combined)) {
     addSignal(20, "requests sensitive identity, banking, or credit credentials");

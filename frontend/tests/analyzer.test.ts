@@ -88,4 +88,10 @@ describe("client-side deterministic analyzer", () => {
     expect(res.category).toBe("delivery");
     expect(res.hotline).toBe("1930");
   });
+
+  it("never rates lookalike Indian bank domains as routine", () => {
+    const res = analyzeMessageLocally("Urgent KYC update https://sbi-reward-redeem.in", "IN");
+    expect(res.severity).not.toBe("LOW");
+    expect(res.signals.length).toBeGreaterThanOrEqual(1);
+  });
 });
