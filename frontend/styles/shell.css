@@ -366,6 +366,34 @@
   border-color: var(--border-medium);
 }
 
+.topbar-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--border-light);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 560;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.topbar-pin-btn:hover {
+  border-color: var(--border-medium);
+  color: var(--text-main);
+}
+
+.topbar-pin-active {
+  background: var(--bg-muted);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
 .app-main {
   min-width: 0;
   flex: 1;

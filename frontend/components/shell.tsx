@@ -10,6 +10,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Phone,
+  Pin,
   Search,
   ShieldCheck,
   UsersRound,
@@ -25,11 +26,13 @@ interface ShellProps {
 }
 
 const COLLAPSED_KEY = "askme_sidebar_collapsed";
+const PINNED_KEY = "askme_pinned_routes";
 
 export function Shell({ children, activeSection = "senior" }: ShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [pinnedRoutes, setPinnedRoutes] = useState<string[]>([]);
 
   const isLanding = activeSection === "landing";
   const isSenior = activeSection === "senior";
@@ -53,6 +56,13 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
     try {
       if (window.localStorage.getItem(COLLAPSED_KEY) === "1") {
         setCollapsed(true);
+      }
+      const rawPinned = window.localStorage.getItem(PINNED_KEY);
+      if (rawPinned) {
+        const parsed = JSON.parse(rawPinned);
+        if (Array.isArray(parsed)) {
+          setPinnedRoutes(parsed.filter((item): item is string => typeof item === "string"));
+        }
       }
     } catch {
       // ignore storage errors
@@ -101,6 +111,37 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
     { href: "/caregiver", label: "For family", active: isCaregiver, Icon: UsersRound },
   ];
 
+  const allNavItems = [...verifyItems, ...supportItems];
+  const currentRoute = isSenior
+    ? "/check"
+    : isDirectory
+    ? "/directory"
+    : isRecovery
+    ? "/recovery"
+    : isCaregiver
+    ? "/caregiver"
+    : null;
+  const isCurrentPinned = Boolean(currentRoute && pinnedRoutes.includes(currentRoute));
+
+  const togglePinCurrent = () => {
+    if (!currentRoute) return;
+    setPinnedRoutes((prev) => {
+      const next = prev.includes(currentRoute)
+        ? prev.filter((r) => r !== currentRoute)
+        : [currentRoute, ...prev];
+      try {
+        window.localStorage.setItem(PINNED_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const pinnedItems = pinnedRoutes
+    .map((route) => allNavItems.find((item) => item.href === route))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
   return (
     <div className={`app-shell ${collapsed ? "app-shell-collapsed" : ""}`}>
       <aside className="app-rail">
@@ -126,6 +167,25 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
         </button>
 
         <div className="rail-body">
+          {pinnedItems.length > 0 && (
+            <nav className="rail-group" aria-label="Pinned shortcuts">
+              {!collapsed && <h2 className="rail-heading">Pinned</h2>}
+              {pinnedItems.map(({ href, label, active, Icon }) => (
+                <Link
+                  key={`pinned-${href}`}
+                  href={href}
+                  className={active ? "rail-link rail-link-active" : "rail-link"}
+                  aria-current={active ? "page" : undefined}
+                  aria-label={`${label} (Pinned)`}
+                  data-tooltip={collapsed ? `${label} (Pinned)` : undefined}
+                >
+                  <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+                  {!collapsed && <span>{label}</span>}
+                </Link>
+              ))}
+            </nav>
+          )}
+
           <nav className="rail-group" aria-label="Verification tools">
             {!collapsed && <h2 className="rail-heading">Tools</h2>}
             {verifyItems.map(({ href, label, active, Icon }) => (
@@ -229,6 +289,18 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
             >
               <Search size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
+            {currentRoute && (
+              <button
+                type="button"
+                className={`topbar-pin-btn ${isCurrentPinned ? "topbar-pin-active" : ""}`}
+                onClick={togglePinCurrent}
+                aria-pressed={isCurrentPinned}
+                title={isCurrentPinned ? "Unpin from sidebar" : "Pin to sidebar"}
+              >
+                <Pin size={14} strokeWidth={1.8} aria-hidden="true" />
+                <span>{isCurrentPinned ? "Pinned" : "Pin"}</span>
+              </button>
+            )}
             {isLanding ? (
               <Link href="/check" className="topbar-cta-link">
                 Check a message
@@ -280,6 +352,24 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
                   <span>Quick search...</span>
                 </span>
               </button>
+
+              {pinnedItems.length > 0 && (
+                <nav className="rail-group" aria-label="Pinned mobile navigation">
+                  <h2 className="rail-heading">Pinned</h2>
+                  {pinnedItems.map(({ href, label, active, Icon }) => (
+                    <Link
+                      key={`mob-pin-${href}`}
+                      href={href}
+                      className={active ? "rail-link rail-link-active" : "rail-link"}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+                      <span>{label}</span>
+                    </Link>
+                  ))}
+                </nav>
+              )}
 
               <nav className="rail-group" aria-label="Mobile tools navigation">
                 <h2 className="rail-heading">Tools</h2>
