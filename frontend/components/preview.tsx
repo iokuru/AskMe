@@ -56,19 +56,19 @@ export function PreviewCard({
 
       <style jsx>{`
         .preview-root {
-          background-color: var(--bg-card);
-          border: 1.5px solid var(--border-light);
-          border-radius: var(--radius-lg);
+          background-color: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
           padding: 16px;
           display: flex;
           flex-direction: column;
-          gap: 16px;
+          gap: 14px;
         }
 
         .preview-image-box {
           width: 100%;
           max-height: 380px;
-          border-radius: var(--radius-md);
+          border-radius: var(--radius-sm);
           overflow: hidden;
           background-color: var(--bg-page);
           display: flex;
@@ -147,7 +147,7 @@ export function PreviewCard({
         }
 
         .preview-clear-btn:hover:not(:disabled) {
-          background-color: #fee2e2;
+          background-color: var(--color-danger-subtle);
         }
 
         @media (max-width: 480px) {

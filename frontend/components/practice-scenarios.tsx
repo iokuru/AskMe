@@ -112,9 +112,8 @@ export function PracticeScenarios({ onSelectScenario }: PracticeScenariosProps) 
         }
 
         .scenario-cat {
-          font: 600 10px var(--font-mono);
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
+          font-size: 12px;
+          font-weight: 600;
           color: var(--color-primary);
         }
 

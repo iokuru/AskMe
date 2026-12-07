@@ -42,23 +42,23 @@ export function ContextNote({ value, onChange, disabled = false, mode = "paste" 
 
         .context-label {
           color: var(--text-main);
-          font-size: 0.95rem;
-          font-weight: 700;
+          font-size: 13.5px;
+          font-weight: 560;
         }
 
         .context-textarea {
           width: 100%;
           min-height: 100px;
-          padding: 14px 16px;
-          border: 1px solid var(--border-medium);
-          border-radius: var(--radius-md);
-          background: var(--surface-translucent);
+          padding: 11px 13px;
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          background: var(--bg-page);
           color: var(--text-main);
           font-family: inherit;
-          font-size: 0.95rem;
+          font-size: 14px;
           line-height: 1.55;
           resize: vertical;
-          transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+          transition: border-color 150ms ease;
         }
 
         .context-textarea::placeholder {
@@ -68,8 +68,6 @@ export function ContextNote({ value, onChange, disabled = false, mode = "paste" 
         .context-textarea:focus {
           outline: none;
           border-color: var(--color-primary);
-          background: var(--surface-raised);
-          box-shadow: 0 0 0 3px var(--color-primary-glow);
         }
 
         .context-textarea:disabled {
