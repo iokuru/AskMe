@@ -108,8 +108,8 @@
   height: 18px;
   flex: none;
   border-radius: 50%;
-  color: var(--button-on-primary);
-  background: var(--color-primary);
+  color: var(--brand-mark-ink);
+  background: var(--brand-mark-bg);
 }
 
 .hero-art {

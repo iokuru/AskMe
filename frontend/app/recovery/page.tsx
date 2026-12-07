@@ -372,6 +372,7 @@ export default function RecoveryPage() {
           border: 1px solid var(--border-light);
           border-radius: var(--radius-md);
           background: var(--gallery-card);
+          box-shadow: var(--shadow-card);
           display: grid;
           gap: 16px;
         }
@@ -403,7 +404,7 @@ export default function RecoveryPage() {
         .progress-count {
           font-size: 12.5px;
           font-weight: 600;
-          color: var(--color-primary);
+          color: var(--link-color);
           white-space: nowrap;
         }
 
@@ -478,7 +479,7 @@ export default function RecoveryPage() {
         :global(.dir-cross-link) {
           font-size: 13.5px;
           font-weight: 600;
-          color: var(--color-primary);
+          color: var(--link-color);
           text-decoration: none;
         }
 

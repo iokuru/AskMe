@@ -167,10 +167,11 @@
   border-color: var(--border-light);
   color: var(--text-main) !important;
   font-weight: 600;
+  box-shadow: var(--shadow-sm);
 }
 
 .rail-link-active svg {
-  color: var(--color-primary);
+  color: var(--brand-mark-bg);
 }
 
 /* Crisp hover tooltip when collapsed */
@@ -294,7 +295,8 @@
   height: 54px;
   padding: 0 clamp(16px, 3vw, 40px);
   border-bottom: 1px solid var(--border-light);
-  background: var(--bg-page);
+  background: var(--surface-translucent);
+  backdrop-filter: blur(10px);
 }
 
 .topbar-left {

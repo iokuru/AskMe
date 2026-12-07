@@ -869,13 +869,16 @@ export default function SeniorPage() {
           background: var(--gallery-card);
           border: 1px solid var(--border-light);
           border-radius: var(--radius-md);
+          box-shadow: var(--shadow-card);
         }
 
         .tab-strip {
           display: flex;
-          align-items: stretch;
+          align-items: center;
+          gap: 4px;
+          padding: 6px;
           border-bottom: 1px solid var(--border-light);
-          background: var(--chrome-bg);
+          background: var(--bg-muted);
           overflow-x: auto;
         }
 
@@ -883,33 +886,34 @@ export default function SeniorPage() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          min-height: 52px;
-          padding: 0 18px;
-          border: 0;
-          border-bottom: 2px solid transparent;
+          min-height: 38px;
+          padding: 0 14px;
+          border: 1px solid transparent;
+          border-radius: 8px;
           background: transparent;
           color: var(--text-muted);
-          font-size: 14px;
+          font-size: 13.5px;
           font-weight: 560;
           cursor: pointer;
           white-space: nowrap;
-          transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+          transition: color 140ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
         }
 
         .tab-item:hover {
           color: var(--text-main);
-          background: var(--bg-muted);
+          background: var(--bg-secondary);
         }
 
         .tab-active {
           color: var(--text-main);
           background: var(--gallery-card);
-          border-bottom-color: var(--color-primary);
-          font-weight: 640;
+          border-color: var(--border-light);
+          box-shadow: var(--shadow-sm);
+          font-weight: 620;
         }
 
         .tab-active :global(svg) {
-          color: var(--color-primary);
+          color: var(--brand-mark-bg);
         }
 
         .workspace-body {
@@ -952,7 +956,7 @@ export default function SeniorPage() {
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: var(--color-primary);
+          background: var(--brand-mark-bg);
         }
 
         .footer-actions {
@@ -1000,10 +1004,11 @@ export default function SeniorPage() {
           border: 1px solid var(--border-light);
           border-radius: var(--radius-md);
           background: var(--gallery-card);
+          box-shadow: var(--shadow-card);
         }
 
         .guide-helpline-box {
-          background: var(--bg-muted);
+          background: var(--gallery-card);
         }
 
         .guide-kicker {
@@ -1054,7 +1059,7 @@ export default function SeniorPage() {
 
         .helpline-stat strong {
           font: 700 22px var(--font-mono);
-          color: var(--color-primary);
+          color: var(--link-color);
         }
 
         .helpline-stat span {
@@ -1236,6 +1241,7 @@ export default function SeniorPage() {
           display: flex;
           flex-direction: column;
           gap: 6px;
+          box-shadow: var(--shadow-card);
         }
 
         .section-kicker,
@@ -1265,6 +1271,7 @@ export default function SeniorPage() {
           border: 1px solid var(--border-light);
           border-radius: var(--radius-md);
           overflow: hidden;
+          box-shadow: var(--shadow-card);
         }
 
         .signals-head {
@@ -1272,7 +1279,7 @@ export default function SeniorPage() {
           justify-content: space-between;
           align-items: center;
           padding: 11px 16px;
-          background: var(--chrome-bg);
+          background: var(--bg-muted);
           border-bottom: 1px solid var(--border-light);
           font-size: 12.5px;
           font-weight: 600;
@@ -1300,23 +1307,23 @@ export default function SeniorPage() {
         .inline-link-card {
           background: var(--gallery-card);
           border: 1px solid var(--border-light);
-          border-left-width: 3px;
           border-radius: var(--radius-md);
           padding: 15px 18px;
           display: grid;
           gap: 5px;
+          box-shadow: var(--shadow-card);
         }
 
         .verdict-danger {
-          border-left-color: var(--color-danger-border);
+          border-color: var(--color-danger-border);
         }
 
         .verdict-caution {
-          border-left-color: var(--color-accent-border);
+          border-color: var(--color-accent-border);
         }
 
         .verdict-safe {
-          border-left-color: var(--color-safe-border);
+          border-color: var(--color-safe-border);
         }
 
         .inline-link-head {
@@ -1397,7 +1404,7 @@ export default function SeniorPage() {
           padding-top: 8px;
           border-top: 1px solid var(--border-light);
           font-size: 12px;
-          color: var(--color-primary);
+          color: var(--link-color);
         }
 
         .result-rail {
@@ -1416,12 +1423,13 @@ export default function SeniorPage() {
           display: flex;
           flex-direction: column;
           gap: 8px;
+          box-shadow: var(--shadow-card);
         }
 
         :global(.rail-route-link) {
           font-size: 13px;
           font-weight: 580;
-          color: var(--color-primary);
+          color: var(--link-color);
           text-decoration: none;
           line-height: 1.4;
         }

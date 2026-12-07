@@ -694,7 +694,7 @@ export default function CaregiverPage() {
         .auth-link-btn {
           background: none;
           border: none;
-          color: var(--color-primary);
+          color: var(--link-color);
           font-size: inherit;
           font-weight: 600;
           cursor: pointer;

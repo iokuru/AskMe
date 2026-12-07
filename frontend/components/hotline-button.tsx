@@ -170,7 +170,7 @@ export function HotlineButton({
         }
 
         .hotline-web-link:hover {
-          color: var(--color-primary);
+          color: var(--link-color);
         }
       `}</style>
     </div>

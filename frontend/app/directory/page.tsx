@@ -396,23 +396,23 @@ export default function DirectoryPage() {
         .inspection-result {
           padding: 16px;
           border: 1px solid var(--border-light);
-          border-left-width: 3px;
-          border-radius: var(--radius-sm);
-          background: var(--bg-page);
+          border-radius: var(--radius-md);
+          background: var(--gallery-card);
+          box-shadow: var(--shadow-card);
           display: grid;
           gap: 6px;
         }
 
         .verdict-danger {
-          border-left-color: var(--color-danger-border);
+          border-color: var(--color-danger-border);
         }
 
         .verdict-caution {
-          border-left-color: var(--color-accent-border);
+          border-color: var(--color-accent-border);
         }
 
         .verdict-safe {
-          border-left-color: var(--color-safe-border);
+          border-color: var(--color-safe-border);
         }
 
         .verdict-title-row {
@@ -504,7 +504,7 @@ export default function DirectoryPage() {
           margin-top: 4px;
           font-size: 13px;
           font-weight: 600;
-          color: var(--color-primary);
+          color: var(--link-color);
           text-decoration: none;
         }
 
