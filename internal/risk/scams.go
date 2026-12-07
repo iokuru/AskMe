@@ -13,7 +13,7 @@ var (
 
 	digitalArrestRegex = regexp.MustCompile(`(?i)\b(digital\s*arrest|narcotics\s*(wing|control\s*bureau|detected|seized)|mumbai\s*crime\s*branch|customs\s*narcotics|(remain|stay)\s*on\s*(whatsapp\s*)?(video\s*)?call|cbi\s*(court|police|notice|warrant)|arrest\s*warrant|court\s*summons|police\s*will\s*(reach|arrest)|digital\s*arrest\s*warrant|money\s*laundering.*arrest|investigation.*police\s*will|\btrai\b.*(disconnected|blocked))\b`)
 
-	upiQrRegex = regexp.MustCompile(`(?i)\b(scan(\s*this)?\s*qr\s*code\s*to\s*receive|scan\s*(this\s*)?qr\s*code.*upi\s*pin|enter(\s*your)?\s*(secret\s*|4[- ]digit\s*|6[- ]digit\s*)?upi\s*pin\s*to\s*(receive|credit|claim|add)|approve(\s*the)?\s*collect\s*request|phonepe.*upi\s*pin.*(receive|credit)|googlepay.*upi\s*pin.*(receive|credit)|qr\s*code\s*scan\s*karo.*(upi\s*)?pin|upi\s*pin\s*daalo.*account|cashback.*upi\s*pin)\b`)
+	upiQrRegex = regexp.MustCompile(`(?i)\b(scan(\s*this)?\s*qr\s*code\s*to\s*receive|scan\s*(this\s*)?qr\s*code.*upi\s*pin|enter(\s*your)?\s*(secret\s*|4[- ]digit\s*|6[- ]digit\s*)?upi\s*pin\s*to\s*(receive|credit|claim|add)|approve(\s*the)?\s*collect\s*request|phonepe.*upi\s*pin.*(receive|credit)|googlepay.*upi\s*pin.*(receive|credit)|qr\s*code\s*scan\s*karo.*(upi\s*)?pin|upi\s*pin\s*daalo.*account|cashback.*upi\s*pin)\b|(?:upi|tez|phonepe|paytmmp)://(?:upi/)?pay\?`)
 
 	kycPanRegex = regexp.MustCompile(`(?i)\b(kyc\s*(has\s*)?expired|update\s*(your\s*)?(pan|aadhaar|kyc)|pan\s*card\s*(update|details)|sim\s*(card\s*)?(will\s*be\s*)?(deactivated|blocked)|download\s*.*\.apk|install\s*.*\.apk|\.apk\b|aadhaar\s*pan\s*linking|sim\s*card\s*services\s*will\s*be\s*blocked|kyc\s*pending.*call|(rto\s*)?e[- ]?challan.*(pay|pending|court|link))\b`)
 

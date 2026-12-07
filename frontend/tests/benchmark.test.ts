@@ -78,6 +78,11 @@ describe("India scam and false-positive benchmark", () => {
       text: "I panicked and installed the apk from WhatsApp and already gave them the OTP code.",
       expectedSeverity: "HIGH",
     },
+    {
+      label: "Cropped UPI QR payment intent payload",
+      text: "QR code link: upi://pay?pa=cashback@ybl&pn=Reward&am=4500",
+      expectedSeverity: "HIGH",
+    },
   ];
 
   for (const tc of trueScams) {
