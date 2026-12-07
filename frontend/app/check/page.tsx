@@ -23,6 +23,7 @@ import { loadAppConfig } from "@/lib/config";
 import { getOrCreateDeviceId } from "@/lib/device";
 import { saveLastResult } from "@/lib/storage";
 import { saveLocalIncident } from "@/lib/standalone";
+import { inspectLinkOrHandle } from "@/lib/india-data";
 import {
   requestPresignedUrl,
   uploadImageToS3,
@@ -87,9 +88,13 @@ export default function SeniorPage() {
   const [showPairingModal, setShowPairingModal] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [wasImageCheck, setWasImageCheck] = useState(false);
 
   useEffect(() => {
-    return () => {
+    const linkFinding = checkedSnippet ? inspectLinkOrHandle(checkedSnippet) : null;
+  const showInlineLinkFinding = Boolean(linkFinding && linkFinding.kind !== "empty" && linkFinding.kind !== "unknown");
+
+  return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -129,6 +134,25 @@ export default function SeniorPage() {
       setPastedMessage(requestedText.trim());
       setInputMode("text");
       void executeCheck(requestedText.trim(), initialCountry);
+    } else if (params.get("autofrom") === "home") {
+      try {
+        const pendingDataUrl = window.sessionStorage.getItem("askme_pending_image");
+        if (pendingDataUrl) {
+          window.sessionStorage.removeItem("askme_pending_image");
+          fetch(pendingDataUrl)
+            .then((res) => res.blob())
+            .then((blob) => {
+              const file = new File([blob], "screenshot.png", { type: blob.type || "image/png" });
+              handleFileSelect(file);
+              void executeCheck(undefined, initialCountry, file);
+            })
+            .catch(() => {
+              setInputMode("image");
+            });
+        }
+      } catch {
+        setInputMode("image");
+      }
     }
   }, []);
 
@@ -162,6 +186,7 @@ export default function SeniorPage() {
       window.speechSynthesis.cancel();
     }
     setIsSpeaking(false);
+    setWasImageCheck(false);
     handleClearFile();
     setContextText("");
     setPastedMessage("");
@@ -209,13 +234,14 @@ export default function SeniorPage() {
       reader.readAsDataURL(blob);
     });
 
-  const executeCheck = async (textOverride?: string, countryOverride?: string) => {
-    const activeFile = inputMode === "image" && !textOverride ? selectedFile : null;
+  const executeCheck = async (textOverride?: string, countryOverride?: string, fileOverride?: File) => {
+    const activeFile = fileOverride || (inputMode === "image" && !textOverride ? selectedFile : null);
     const activeText = textOverride !== undefined
       ? textOverride.trim()
       : (pastedMessage.trim() || contextText.trim());
     if (!activeFile && !activeText) return;
 
+    setWasImageCheck(Boolean(activeFile));
     const activeCountry = countryOverride || selectedCountry;
     setErrorMessage(null);
 
@@ -318,6 +344,9 @@ export default function SeniorPage() {
     inputMode === "image"
       ? Boolean(selectedFile || contextText.trim() || pastedMessage.trim())
       : Boolean(pastedMessage.trim() || contextText.trim());
+
+  const linkFinding = checkedSnippet ? inspectLinkOrHandle(checkedSnippet) : null;
+  const showInlineLinkFinding = Boolean(linkFinding && linkFinding.kind !== "empty" && linkFinding.kind !== "unknown");
 
   return (
     <Shell activeSection="senior">
@@ -538,6 +567,17 @@ export default function SeniorPage() {
                     </ul>
                   </div>
                 )}
+
+                {showInlineLinkFinding && linkFinding && (
+                  <div className={`inline-link-card verdict-${linkFinding.verdict.toLowerCase()}`}>
+                    <div className="inline-link-head">
+                      <strong>Link / handle inspection</strong>
+                      {linkFinding.extractedTarget ? <span>{linkFinding.extractedTarget}</span> : null}
+                    </div>
+                    <p className="inline-link-headline">{linkFinding.headline}</p>
+                    <p className="inline-link-desc">{linkFinding.explanation}</p>
+                  </div>
+                )}
               </div>
 
               <aside className="result-rail">
@@ -572,6 +612,11 @@ export default function SeniorPage() {
                   <div className="snippet-panel">
                     <span className="rail-kicker">MESSAGE CHECKED</span>
                     <p className="snippet-text">{checkedSnippet}</p>
+                    {wasImageCheck && (
+                      <p className="exif-privacy-note">
+                        Processed in your browser · EXIF metadata stripped on resize · never uploaded
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -1072,6 +1117,70 @@ export default function SeniorPage() {
 
         .signals-list li:last-child {
           border-bottom: 0;
+        }
+
+        .inline-link-card {
+          background: var(--gallery-card);
+          border: 1px solid var(--border-light);
+          border-left-width: 3px;
+          border-radius: var(--radius-md);
+          padding: 15px 18px;
+          display: grid;
+          gap: 5px;
+        }
+
+        .verdict-danger {
+          border-left-color: var(--color-danger-border);
+        }
+
+        .verdict-caution {
+          border-left-color: var(--color-accent-border);
+        }
+
+        .verdict-safe {
+          border-left-color: var(--color-safe-border);
+        }
+
+        .inline-link-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .inline-link-head strong {
+          font-size: 13px;
+          font-weight: 620;
+          color: var(--text-muted);
+        }
+
+        .inline-link-head span {
+          font: 500 12px var(--font-mono);
+          color: var(--text-muted);
+          overflow-wrap: anywhere;
+        }
+
+        .inline-link-headline {
+          margin: 0;
+          font-size: 14.5px;
+          font-weight: 640;
+          color: var(--text-main);
+        }
+
+        .inline-link-desc {
+          margin: 0;
+          font-size: 13px;
+          line-height: 1.5;
+          color: var(--text-muted);
+        }
+
+        .exif-privacy-note {
+          margin: 4px 0 0;
+          padding-top: 8px;
+          border-top: 1px solid var(--border-light);
+          font-size: 12px;
+          color: var(--color-primary);
         }
 
         .result-rail {

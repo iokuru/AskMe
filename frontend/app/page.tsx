@@ -1,8 +1,12 @@
 "use client";
 
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Shell } from "@/components/shell";
 import { ArrowRight, Check, Clock3, Image, MessageSquareText, UploadCloud, UsersRound } from "lucide-react";
+
+const PENDING_IMAGE_KEY = "askme_pending_image";
 
 const steps = [
   { number: "1", title: "Bring the message", text: "Use a screenshot, paste the text, or try a sample message." },
@@ -11,6 +15,58 @@ const steps = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
+
+  const forwardFileToCheck = (file: File) => {
+    const ext = file.name.toLowerCase().split(".").pop();
+    if (!file.type.startsWith("image/") && ext !== "heic" && ext !== "heif") return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        try {
+          window.sessionStorage.setItem(PENDING_IMAGE_KEY, reader.result);
+          router.push("/check?autofrom=home");
+        } catch {
+          router.push("/check?mode=image");
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  useEffect(() => {
+    const onGlobalPaste = (e: ClipboardEvent) => {
+      if (!e.clipboardData) return;
+      const target = e.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest("input, textarea, select"))
+      ) {
+        return;
+      }
+      const items = e.clipboardData.items;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith("image/")) {
+          const f = items[i].getAsFile();
+          if (f) {
+            e.preventDefault();
+            forwardFileToCheck(f);
+            return;
+          }
+        }
+      }
+      const text = e.clipboardData.getData("text");
+      if (text && text.trim().length > 0) {
+        e.preventDefault();
+        router.push(`/check?text=${encodeURIComponent(text.trim())}`);
+      }
+    };
+    window.addEventListener("paste", onGlobalPaste);
+    return () => window.removeEventListener("paste", onGlobalPaste);
+  }, [router]);
+
   return (
     <Shell activeSection="landing">
       <div className="landing-page">
@@ -85,7 +141,50 @@ export default function HomePage() {
           <div className="entry-gallery">
             <article className="entry-card">
               <div className="entry-head"><span className="entry-icon"><Image size={17} /></span><span>Photo</span></div>
-              <div className="entry-preview upload-preview"><UploadCloud size={24} /><strong>Drop an image here</strong><small>PNG · JPG · HEIC</small></div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/heic,image/heif"
+                className="sr-only"
+                aria-hidden="true"
+                tabIndex={-1}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) forwardFileToCheck(file);
+                  e.target.value = "";
+                }}
+              />
+              <div
+                className={`entry-preview upload-preview ${isDraggingPhoto ? "upload-preview-active" : ""}`}
+                role="button"
+                tabIndex={0}
+                aria-label="Drop or select a screenshot to check immediately"
+                onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingPhoto(true);
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  setIsDraggingPhoto(false);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingPhoto(false);
+                  const file = e.dataTransfer.files?.[0];
+                  if (file) forwardFileToCheck(file);
+                }}
+              >
+                <UploadCloud size={24} />
+                <strong>Drop an image here</strong>
+                <small>PNG · JPG · HEIC</small>
+              </div>
               <div className="entry-copy"><div><h3>Screenshot or photo</h3><p>Upload a message or use a screenshot from your camera roll.</p></div><Link href="/check?mode=image" aria-label="Check a screenshot" className="entry-link"><ArrowRight size={17} /></Link></div>
             </article>
             <article className="entry-card">
@@ -158,7 +257,8 @@ export default function HomePage() {
         .entry-head { display:flex; align-items:center; justify-content:space-between; color:var(--text-muted); font:11px var(--font-mono); }
         .entry-icon { display:grid; place-items:center; width:31px; height:31px; border:1px solid var(--border-light); border-radius:var(--radius-sm); color:var(--text-muted); }
         .entry-preview { display:flex; align-items:center; justify-content:center; overflow:hidden; min-width:0; border-radius:var(--radius-sm); background:var(--preview-bg); color:var(--preview-ink); }
-        .upload-preview { flex-direction:column; gap:9px; border:1px dashed var(--preview-border); color:var(--text-muted); }
+        .upload-preview { flex-direction:column; gap:9px; border:1px dashed var(--preview-border); color:var(--text-muted); cursor:pointer; transition:border-color 140ms ease, background 140ms ease; }
+        .upload-preview:hover, .upload-preview-active { border-color:var(--color-primary); }
         .upload-preview strong { color:var(--preview-ink); font-size:13px; font-weight:560; }
         .upload-preview small { font-size:10px; color:var(--text-muted); }
         .text-entry-preview { position:relative; align-items:flex-start; justify-content:flex-start; padding:25px; border:1px solid var(--preview-border); }
