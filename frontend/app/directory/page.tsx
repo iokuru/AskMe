@@ -364,7 +364,7 @@ export default function DirectoryPage() {
         }
 
         .inspector-input:focus {
-          outline: 2px solid var(--color-primary);
+          outline: 2px solid var(--border-focus);
           outline-offset: 1px;
         }
 
@@ -620,9 +620,9 @@ export default function DirectoryPage() {
         }
 
         .cat-active {
-          border-color: var(--color-primary);
+          border-color: var(--link-color);
           color: var(--text-main);
-          background: var(--bg-muted);
+          background: var(--bg-secondary);
         }
 
         .dir-grid {
@@ -724,12 +724,44 @@ export default function DirectoryPage() {
         }
 
         @media (max-width: 760px) {
+          .inspector-card {
+            padding: 16px;
+          }
+          .inspector-form {
+            flex-wrap: wrap;
+          }
+          .inspector-input {
+            min-width: 0;
+            flex: 1 1 200px;
+          }
+          .clear-btn,
+          .rdap-btn {
+            min-height: 42px;
+          }
+          .category-tabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+          }
+          .cat-tab {
+            flex: none;
+            min-height: 40px;
+          }
           .dir-grid {
             grid-template-columns: 1fr;
           }
           .dir-search-wrap {
             width: 100%;
+            min-width: 0;
             flex: 1 1 100%;
+          }
+          :global(.dir-btn),
+          .copy-icon-btn {
+            min-height: 42px;
+          }
+          .copy-icon-btn {
+            width: 42px;
           }
         }
       `}</style>

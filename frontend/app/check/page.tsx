@@ -48,6 +48,7 @@ import {
   Share2,
   Volume2,
   Square,
+  PhoneCall,
 } from "lucide-react";
 
 type FlowState = "idle" | "uploading" | "extracting" | "analyzing" | "result" | "quota" | "error";
@@ -639,6 +640,15 @@ export default function SeniorPage() {
                       ? getHindiGuidance(result.category, result.severity).whatThisIs
                       : result.what_this_is || "Review these steps before responding or sharing personal details."}
                   </p>
+                  {result.severity === "HIGH" && (
+                    <a
+                      href={`tel:${(result.hotline_phone || "1930").replace(/\s+/g, "")}`}
+                      className="mobile-urgent-dial"
+                    >
+                      <PhoneCall size={16} aria-hidden="true" />
+                      <span>Call {result.hotline_phone || "1930"} now</span>
+                    </a>
+                  )}
                 </header>
 
                 <HoldOffCard
@@ -998,7 +1008,7 @@ export default function SeniorPage() {
         }
 
         .pair-trigger-btn:hover {
-          color: var(--color-primary);
+          color: var(--link-color);
         }
 
         .guide-rail {
@@ -1016,7 +1026,7 @@ export default function SeniorPage() {
         }
 
         .guide-helpline-box {
-          background: var(--gallery-card);
+          background: var(--bg-muted);
         }
 
         .guide-kicker {
@@ -1239,6 +1249,10 @@ export default function SeniorPage() {
           line-height: 1.55;
           color: var(--text-muted);
           margin-top: 8px;
+        }
+
+        :global(.mobile-urgent-dial) {
+          display: none;
         }
 
         .steps-card {
@@ -1493,8 +1507,8 @@ export default function SeniorPage() {
 
         .share-wa-btn:hover,
         .copy-summary-btn:hover {
-          border-color: var(--color-primary);
-          color: var(--color-primary);
+          border-color: var(--link-color);
+          color: var(--link-color);
         }
 
         .snippet-text {
@@ -1558,18 +1572,56 @@ export default function SeniorPage() {
           .result-grid {
             grid-template-columns: 1fr;
           }
+          :global(.mobile-urgent-dial) {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 46px;
+            margin-top: 14px;
+            padding: 0 16px;
+            border-radius: var(--radius-sm);
+            background: var(--danger-btn-bg);
+            color: var(--danger-btn-ink);
+            font-size: 14.5px;
+            font-weight: 650;
+            text-decoration: none;
+          }
         }
 
         @media (max-width: 720px) {
           .page-intro {
             align-items: flex-start;
             flex-direction: column;
+            gap: 14px;
+          }
+          .result-topbar {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+          }
+          .verdict-meta {
+            gap: 8px 10px;
+          }
+          .category-label {
+            padding-left: 0;
+            border-left: 0;
+          }
+          .back-link-btn,
+          .listen-btn,
+          .inline-rdap-btn {
+            min-height: 40px;
+          }
+          .lang-btn {
+            min-height: 36px;
+            padding: 6px 12px;
           }
           .workspace-body {
-            padding: 16px;
+            padding: 14px;
           }
           .workspace-footer {
-            padding: 12px 16px;
+            padding: 12px 14px;
           }
           .share-actions {
             grid-template-columns: 1fr;

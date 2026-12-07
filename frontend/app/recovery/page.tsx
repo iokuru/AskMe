@@ -353,8 +353,8 @@ export default function RecoveryPage() {
         }
 
         .scenario-active {
-          border-color: var(--color-primary);
-          background: var(--bg-muted);
+          border-color: var(--link-color);
+          background: var(--bg-secondary);
           color: var(--text-main);
           font-weight: 620;
         }
@@ -542,6 +542,33 @@ export default function RecoveryPage() {
         @media (max-width: 880px) {
           .recovery-grid {
             grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .rec-emergency-links {
+            width: 100%;
+          }
+          :global(.em-call-btn),
+          :global(.em-portal-btn) {
+            flex: 1 1 100%;
+            justify-content: center;
+            min-height: 46px;
+          }
+          .scenario-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+          }
+          .scenario-btn {
+            min-height: 44px;
+          }
+          .checklist-panel,
+          .note-builder {
+            padding: 16px;
+          }
+          .copy-note-btn,
+          :global(.wa-help-btn) {
+            min-height: 46px;
           }
         }
       `}</style>

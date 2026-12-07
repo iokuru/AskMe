@@ -29,7 +29,7 @@
 }
 
 .hero-copy h1 em {
-  color: var(--color-primary);
+  color: var(--hero-accent);
   font-style: normal;
 }
 
@@ -81,7 +81,7 @@
 }
 
 .secondary-action:hover {
-  color: var(--color-primary) !important;
+  color: var(--link-color) !important;
 }
 
 .hero-trust {
@@ -262,7 +262,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--color-primary) !important;
+  color: var(--link-color) !important;
   font-weight: 600;
   text-decoration: none;
 }
@@ -426,7 +426,7 @@
   left: calc(25px + 59%);
   width: 1px;
   height: 15px;
-  background: var(--color-primary);
+  background: var(--link-color);
 }
 
 .practice-entry-preview {
@@ -487,8 +487,8 @@
 }
 
 .entry-link:hover {
-  color: var(--color-primary) !important;
-  border-color: var(--color-primary);
+  color: var(--link-color) !important;
+  border-color: var(--link-color);
 }
 
 .how-panel {
@@ -538,7 +538,7 @@
 }
 
 .steps-list li > span {
-  color: var(--color-primary);
+  color: var(--link-color);
   font: 11px var(--font-mono);
 }
 
@@ -576,7 +576,7 @@
   flex: none;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
-  color: var(--color-primary);
+  color: var(--link-color);
   background: var(--bg-muted);
 }
 
@@ -612,8 +612,8 @@
 }
 
 .family-cta:hover {
-  color: var(--color-primary) !important;
-  border-color: var(--color-primary);
+  color: var(--link-color) !important;
+  border-color: var(--link-color);
 }
 
 .landing-footer {
@@ -635,7 +635,7 @@
 }
 
 .landing-footer a:hover {
-  color: var(--color-primary) !important;
+  color: var(--link-color) !important;
 }
 
 @media (max-width: 1050px) {
@@ -692,11 +692,25 @@
   .landing-hero {
     grid-template-columns: 1fr;
     padding: 6px 0 28px;
-    gap: 20px;
+    gap: 22px;
+  }
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .primary-action {
+    width: 100%;
+    justify-content: center;
+    min-height: 50px;
+  }
+  .secondary-action {
+    justify-content: center;
+    min-height: 44px;
   }
   .hero-art {
     min-height: 0;
-    padding: 16px 0 8px;
+    padding: 18px 0 6px;
   }
   .message-window {
     margin-top: 14px;
@@ -707,60 +721,86 @@
     align-items: flex-start;
   }
   .landing-gallery {
-    padding: 28px 0 34px;
+    padding: 26px 0 32px;
   }
   .gallery-heading h2 {
     font-size: 22px;
   }
   .entry-card {
-    grid-template-columns: 31px minmax(92px, .65fr) 1.35fr;
-    gap: 5px 9px;
-    padding: 12px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 12px;
+    padding: 14px;
+  }
+  .entry-head {
+    grid-row: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .entry-head > span:not(.entry-icon) {
+    display: inline;
+  }
+  .entry-preview {
+    grid-row: auto;
+    grid-column: auto;
+    height: 116px;
+  }
+  .entry-copy {
+    grid-column: auto;
   }
   .entry-copy h3 {
-    font-size: 14px;
+    font-size: 15px;
   }
   .entry-copy p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .entry-link {
-    width: 31px;
-    height: 31px;
+    width: 40px;
+    height: 40px;
   }
   .how-panel {
     margin: 24px 0;
-    padding: 18px 15px;
+    padding: 18px 16px;
     border-radius: var(--radius-md);
   }
   .steps-list li {
-    grid-template-columns: 29px 1fr 16px;
-    gap: 9px;
+    grid-template-columns: 28px 1fr 16px;
+    gap: 10px;
   }
   .family-band {
-    align-items: flex-start;
-    padding: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 12px;
   }
   .family-copy {
     min-width: 0;
   }
   .family-band h2 {
-    font-size: 14px;
+    font-size: 15px;
   }
   .family-band p:not(.section-kicker) {
     line-height: 1.45;
-    font-size: 11px;
+    font-size: 13px;
   }
   .family-cta {
-    align-self: center;
-    padding: 9px;
-    font-size: 0;
-    gap: 0;
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 13px;
+    gap: 8px;
   }
   .family-cta svg {
     width: 16px;
     height: 16px;
   }
   .landing-footer {
-    font-size: 11px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
   }
 }

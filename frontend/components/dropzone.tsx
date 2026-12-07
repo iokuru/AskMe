@@ -201,7 +201,7 @@ export function Dropzone({ onFileSelect, onTextPaste, disabled = false }: Dropzo
         }
 
         .dropzone-active {
-          border-color: var(--color-primary);
+          border-color: var(--link-color);
           border-style: solid;
           background-color: var(--bg-secondary);
         }
@@ -303,6 +303,27 @@ export function Dropzone({ onFileSelect, onTextPaste, disabled = false }: Dropzo
           color: var(--color-danger);
           font-size: 0.88rem;
           font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+          .dropzone-box {
+            padding: 20px 14px;
+          }
+          .dropzone-actions {
+            width: 100%;
+            flex-direction: column;
+            gap: 10px;
+          }
+          .dropzone-select-btn,
+          .dropzone-camera-btn {
+            width: 100%;
+            min-height: 46px;
+            justify-content: center;
+            font-size: 0.95rem;
+          }
+          .dropzone-paste {
+            display: none;
+          }
         }
       `}</style>
     </div>

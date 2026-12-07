@@ -112,6 +112,13 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
   ];
 
   const allNavItems = [...verifyItems, ...supportItems];
+  const mobileTabLabels: Record<string, string> = {
+    "/": "Home",
+    "/check": "Check",
+    "/directory": "Contacts",
+    "/recovery": "Recover",
+    "/caregiver": "Family",
+  };
   const currentRoute = isSenior
     ? "/check"
     : isDirectory
@@ -416,6 +423,20 @@ export function Shell({ children, activeSection = "senior" }: ShellProps) {
           </div>
         </div>
       )}
+
+      <nav className="mobile-bottom-nav" aria-label="Primary mobile navigation">
+        {allNavItems.map(({ href, active, Icon }) => (
+          <Link
+            key={`bottom-${href}`}
+            href={href}
+            className={active ? "mobile-tab-link mobile-tab-link-active" : "mobile-tab-link"}
+            aria-current={active ? "page" : undefined}
+          >
+            <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+            <span>{mobileTabLabels[href] || "Menu"}</span>
+          </Link>
+        ))}
+      </nav>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>

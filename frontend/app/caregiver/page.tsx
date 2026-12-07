@@ -871,8 +871,8 @@ export default function CaregiverPage() {
         }
 
         .thumb-active {
-          border-color: var(--color-primary);
-          color: var(--color-primary);
+          border-color: var(--link-color);
+          color: var(--link-color);
         }
 
         .incidents-feed {
@@ -935,6 +935,15 @@ export default function CaregiverPage() {
           .filter-bar {
             flex-direction: column;
             align-items: stretch;
+          }
+          .status-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            width: 100%;
+          }
+          .tab-btn {
+            padding: 10px 4px;
+            text-align: center;
           }
           .search-box {
             width: 100%;
