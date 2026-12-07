@@ -134,14 +134,13 @@ export default function HomePage() {
         .sms-meta strong { font-size:13px; font-weight:600; color:var(--text-main); }
         .sms-meta span { font-size:12px; color:var(--text-muted); }
         .sms-copy { margin:0; font-size:14px; line-height:1.6; color:var(--text-main); overflow-wrap:anywhere; }
-        .sms-copy mark { padding:1px 4px; border-radius:3px; background:#fef08a; color:#181b15; font-weight:550; }
-        :global([data-theme="dark"]) .sms-copy mark { background:rgba(245, 158, 11, 0.24); color:#fde68a; }
+        .sms-copy mark { padding:0 0 1px; background:transparent; color:var(--text-main); border-bottom:1.5px dashed var(--border-medium); font-weight:560; }
         .traps-block { padding:0 2px; }
         .traps-title { margin:0 0 4px; font-size:13px; font-weight:650; color:var(--text-main); }
         .traps-list { list-style:none; margin:0; padding:0; display:grid; }
         .traps-list li { display:grid; grid-template-columns:22px 1fr; gap:10px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--border-light); }
         .traps-list li:last-child { border-bottom:0; }
-        .traps-list li > span { color:var(--color-primary); font-size:12px; font-weight:650; }
+        .traps-list li > span { color:var(--text-muted); font-size:12px; font-weight:600; }
         .traps-list strong { display:block; font-size:13px; font-weight:600; color:var(--text-main); }
         .traps-list p { margin:2px 0 0; font-size:12.5px; line-height:1.45; color:var(--text-muted); }
         :global(.demo-check-link) { display:inline-flex; align-items:center; gap:6px; margin-top:8px; color:var(--color-primary); font-size:13px; font-weight:600; text-decoration:none; }

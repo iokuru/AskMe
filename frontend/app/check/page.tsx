@@ -118,12 +118,17 @@ export default function SeniorPage() {
       setInputMode(requestedMode);
     }
     const requestedScenario = params.get("scenario") || params.get("example");
+    const requestedText = params.get("text");
     if (requestedScenario) {
       const match = sampleScenarios.find((s) => s.id === requestedScenario);
       const textToRun = match ? match.message : requestedScenario;
       setPastedMessage(textToRun);
       setInputMode("text");
       void executeCheck(textToRun, initialCountry);
+    } else if (requestedText && requestedText.trim()) {
+      setPastedMessage(requestedText.trim());
+      setInputMode("text");
+      void executeCheck(requestedText.trim(), initialCountry);
     }
   }, []);
 

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { OFFICIAL_INDIA_DIRECTORY } from "@/lib/india-data";
 import { sampleScenarios } from "@/components/practice-scenarios";
+import { getCheckHistory } from "@/lib/storage";
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -23,7 +24,7 @@ export interface CommandPaletteProps {
 
 interface PaletteItem {
   id: string;
-  group: "Tools" | "Common scams" | "Official helplines";
+  group: "Tools" | "Recent checks" | "Common scams" | "Official helplines";
   title: string;
   subtitle: string;
   href: string;
@@ -73,6 +74,19 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const allItems = useMemo<PaletteItem[]>(() => {
+    const recentItems: PaletteItem[] = open
+      ? getCheckHistory()
+          .slice(0, 3)
+          .map((h) => ({
+            id: `recent-${h.id}`,
+            group: "Recent checks",
+            title: h.summary,
+            subtitle: `${h.severity} risk`,
+            href: "/check",
+            keywords: `${h.summary} ${h.severity} recent history`.toLowerCase(),
+          }))
+      : [];
+
     const scamItems: PaletteItem[] = sampleScenarios.map((s) => ({
       id: `scam-${s.id}`,
       group: "Common scams",
@@ -92,8 +106,8 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       keywords: `${d.name} ${d.domain} ${d.phone || ""} ${d.category}`.toLowerCase(),
     }));
 
-    return [...TOOL_ITEMS, ...scamItems, ...directoryItems];
-  }, []);
+    return [...TOOL_ITEMS, ...recentItems, ...scamItems, ...directoryItems];
+  }, [open]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

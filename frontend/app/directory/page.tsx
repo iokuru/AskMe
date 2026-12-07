@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { Shell } from "@/components/shell";
 import {
   OFFICIAL_INDIA_DIRECTORY,
@@ -8,6 +9,7 @@ import {
   type DirectoryEntry,
 } from "@/lib/india-data";
 import {
+  ArrowRight,
   Check,
   Copy,
   ExternalLink,
@@ -132,6 +134,15 @@ export default function DirectoryPage() {
             </div>
             <p className="verdict-desc">{inspection.explanation}</p>
             <p className="verdict-next">{inspection.nextStep}</p>
+            {(inspection.kind === "unknown" || queryInput.trim().length > 35) && (
+              <Link
+                href={`/check?text=${encodeURIComponent(queryInput.trim())}`}
+                className="route-full-check"
+              >
+                <span>Check full message in Message check</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            )}
           </div>
         </section>
 
@@ -380,6 +391,21 @@ export default function DirectoryPage() {
           margin: 0;
           font-size: 13px;
           color: var(--text-muted);
+        }
+
+        :global(.route-full-check) {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          margin-top: 4px;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--color-primary);
+          text-decoration: none;
+        }
+
+        :global(.route-full-check:hover) {
+          text-decoration: underline;
         }
 
         .directory-section {
